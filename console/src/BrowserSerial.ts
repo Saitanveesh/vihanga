@@ -97,7 +97,7 @@ export class BrowserMavlinkState {
   private currentMode: string | null = null;
   private home: Telemetry["home"] = null;
   private failSafe: boolean | null = null;
-  constructor(private readonly aircraftId: string, fcSystemId: number) {
+  constructor(private readonly aircraftId: string, private readonly fcSystemId: number) {
     this.stream = new MavlinkStream(fcSystemId);
   }
   private put(key: string, value: number | boolean | string, now: number) {
@@ -230,6 +230,7 @@ export class BrowserMavlinkState {
       active_source:"BACKUP",primary_status:"OFFLINE",primary_transport:null,
       backup_status:status,backup_transport:"BROWSER_SERIAL_READ_ONLY",
       backup_error_code:null,backup_heartbeat_fresh:hb,backup_attitude_fresh:attitude,
+      backup_system_id:this.fcSystemId,
       airspeed_mps:null,throttle_pct:null,frame_rate_5s_hz: +(this.frameTimes.length/5).toFixed(1),
       mode: hb ? this.currentMode : null,
       armed: hb && fresh("armed") ? Boolean(this.fields.armed) : null,
