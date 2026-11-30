@@ -1144,7 +1144,8 @@ export default function App({ account, onInitialChecksComplete }: {
               {diagnosticsOpen ? "Close panel" : "Link & sensors"}
             </button>
           </div>}
-          <NetworkWatch aircraftId={selected} telemetry={sample} viewerConnected={liveTransportConnected}/>
+          <NetworkWatch aircraftId={selected} telemetry={displaySample} viewerConnected={liveTransportConnected}
+            serverTelemetry={primarySample} browserTelemetry={localBrowserSample} browserActive={browserSerialSelected}/>
           {diagnosticsOpen && <PanelLoader name="diagnostics" floating>
             <OperationsPanel
               aircraftId={selected} telemetry={sample} busy={busy}

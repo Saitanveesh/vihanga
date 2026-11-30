@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Telemetry } from "./api";
 import UiIcon from "./UiIcon";
+import AdaptiveLinkPanel, { useAdaptiveLink } from "./AdaptiveLinkPanel";
 
 export type Condition = "OK" | "WARN" | "DOWN" | "UNKNOWN";
 
@@ -40,13 +41,17 @@ interface Props {
   aircraftId: string;
   telemetry?: Telemetry;
   viewerConnected: boolean;
+  serverTelemetry?: Telemetry;
+  browserTelemetry?: Telemetry | null;
+  browserActive?: boolean;
 }
 
 function formatMs(value: number | null | undefined): string {
   return value == null || !Number.isFinite(value) ? "—" : Math.round(value) + " ms";
 }
 
-export default function NetworkWatch({ aircraftId, telemetry, viewerConnected }: Props) {
+export default function NetworkWatch({ aircraftId, telemetry, viewerConnected, serverTelemetry, browserTelemetry, browserActive }: Props) {
+  const adaptive = useAdaptiveLink(aircraftId, serverTelemetry, browserTelemetry, browserActive);
   const [expanded, setExpanded] = useState(false);
   const [rtt, setRtt] = useState<number | null>(null);
   const [probeFailed, setProbeFailed] = useState(false);
@@ -202,6 +207,7 @@ export default function NetworkWatch({ aircraftId, telemetry, viewerConnected }:
         </dl>
         <p>{aircraft.explanation}</p>
       </section>
+      <AdaptiveLinkPanel decision={adaptive}/>
       {events.length > 0 && <section className="network-watch-events">
         <div className="network-watch-events-head"><strong>EVENTS</strong>
           <button type="button" onClick={() => setEvents([])}>Clear</button></div>
