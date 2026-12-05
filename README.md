@@ -1,4 +1,11 @@
 # VIHANGA
+
+<!-- project-brief -->
+**UAV systems / ground software** · `Independent engineering prototype`
+
+Browser-based operator interface and telemetry research; flight readiness is not established.
+<!-- /project-brief -->
+
 ### Independent cloud-assisted ground control and telemetry platform
 
 Vihanga is an independent React/TypeScript operator console with Python geospatial planning, local MAVLink telemetry ingestion, a vehicle-isolated cloud telemetry broker and a Raspberry Pi edge receiver. It does **not** import, embed or depend on Mission Planner. Older Mission Planner-based work is retained separately for reference.
