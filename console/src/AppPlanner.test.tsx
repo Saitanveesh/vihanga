@@ -122,7 +122,7 @@ it("removes a saved route from the map while another aircraft is selected", asyn
   localStorage.setItem("vihanga.station.aircraft", "TEST-ALPHA");
   try {
     render(<StationAccess/>);
-    fireEvent.change(await screen.findByRole("combobox", { name: "Station tools" }), {target: {value: "HISTORY"}});
+    fireEvent.click(await screen.findByRole("button", { name: "HISTORY" }));
     fireEvent.click(await screen.findByRole("button", { name: /Survey Alpha/ }));
     await screen.findByRole("button", { name: "Map test target (2 points)" });
     fireEvent.click(screen.getByRole("button", { name: "Show aircraft list" }));

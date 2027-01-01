@@ -30,8 +30,8 @@ const ControlPanel = lazy(() => import("./ControlPanel"));
 const OperationsPanel = lazy(() => import("./OperationsPanel"));
 const ConnectionSettings = lazy(() => import("./ConnectionSettings"));
 const sectionTitles: Record<Section, string> = {
-  FLIGHT: "Flight monitoring", CONTROL: "Aircraft controls", PLAN: "Mission planning",
-  FLEET: "Aircraft directory", LINK: "Link health", BENCH: "Bench", HISTORY: "Mission drafts", VIDEO: "Live video"
+  FLIGHT: "Flight monitoring", CONTROL: "Aircraft Controls", PLAN: "Mission Plan",
+  FLEET: "Aircraft", LINK: "Link Health", BENCH: "Bench", HISTORY: "Mission Drafts", VIDEO: "Live Vision"
 };
 const VIEWER_SILENCE_MS = 4000;
 const AIRCRAFT_PREFERENCE = "vihanga.station.aircraft";
@@ -41,9 +41,18 @@ type DrawMode = "NONE" | "POLYGON" | "WAYPOINT";
 const EMPTY_POLYGON: MapPoint[] = [];
 const EMPTY_ROUTE: Waypoint[] = [];
 const EMPTY_TRACK: MapPoint[] = [];
-const primarySections: { label: Section; icon: IconName }[] = [
-  { label: "FLIGHT", icon: "flight" }, { label: "CONTROL", icon: "shield" }, { label: "PLAN", icon: "plan" },
-  { label: "VIDEO", icon: "video" }
+const navGroups: { heading: string; items: { label: Section; name: string; icon: IconName }[] }[] = [
+  { heading: "Operate", items: [
+    { label: "FLIGHT", name: "Flight", icon: "flight" },
+    { label: "VIDEO", name: "Live Vision", icon: "video" },
+    { label: "PLAN", name: "Mission Plan", icon: "plan" } ] },
+  { heading: "Aircraft", items: [
+    { label: "FLEET", name: "Aircraft", icon: "fleet" },
+    { label: "CONTROL", name: "Controls", icon: "shield" } ] },
+  { heading: "System", items: [
+    { label: "LINK", name: "Link Health", icon: "link" },
+    { label: "BENCH", name: "Bench", icon: "activity" },
+    { label: "HISTORY", name: "Mission Drafts", icon: "history" } ] }
 ];
 
 function readPreference(key: string): string | null {
@@ -787,21 +796,16 @@ export default function App({ account, onInitialChecksComplete }: {
       <aside className="rail">
         <div className="identity"><span className="vihanga-logo"><img src="/vihanga-mark.svg" alt=""/></span><b>VIHANGA</b></div>
         <nav aria-label="Workspaces">
-          {primarySections.map(item => <button key={item.label} type="button"
-            aria-label={item.label} title={sectionTitles[item.label]}
-            className={"rail-item " + (section === item.label ? "selected" : "")}
-            onClick={() => navigate(item.label)} aria-current={section === item.label ? "page" : undefined}>
-            <span className="rail-icon" aria-hidden="true"><UiIcon name={item.icon} size={28}/></span>
-          </button>)}
-          <select className="workspace-tools" aria-label="Station tools"
-            value={["FLEET", "LINK", "BENCH", "HISTORY"].includes(section) ? section : ""}
-            onChange={event => navigate(event.target.value as Section)}>
-            <option value="" disabled>Tools</option>
-            <option value="FLEET">Aircraft directory</option>
-            <option value="LINK">Link health</option>
-            <option value="BENCH">Bench</option>
-            <option value="HISTORY">Saved routes</option>
-          </select>
+          {navGroups.map(group => <div className="rail-group" key={group.heading}>
+            <span className="rail-heading">{group.heading}</span>
+            {group.items.map(item => <button key={item.label} type="button"
+              aria-label={item.label} title={sectionTitles[item.label]}
+              className={"rail-item " + (section === item.label ? "selected" : "")}
+              onClick={() => navigate(item.label)} aria-current={section === item.label ? "page" : undefined}>
+              <span className="rail-icon" aria-hidden="true"><UiIcon name={item.icon} size={19}/></span>
+              <small>{item.name}</small>
+            </button>)}
+          </div>)}
         </nav>
       </aside>
       {fleetOpen && <aside className="fleetbar">
@@ -937,9 +941,10 @@ export default function App({ account, onInitialChecksComplete }: {
           </PanelLoader>}
           {panelOpen && section === "PLAN" && <section id="operator-panel" className="float-panel plan-panel">
             <div className="panel-title">
-              <h2>Survey planner</h2>
+              <h2>Mission Planner</h2>
               <span>{openedMission ? "SAVED DRAFT" : survey ? "PREVIEW READY" : "DRAFT"}</span>
             <button type="button" className="panel-close" onClick={() => setPanelOpen(false)} aria-label="Close panel" title="Close panel">×</button></div>
+            <div className="plan-step"><span>1</span><strong>Coverage pattern</strong><small>Survey technique</small></div>
             <div className="plan-tabs" aria-label="Coverage pattern">
               <button type="button" className={pattern === "PARALLEL" ? "active" : ""}
                 onClick={() => { setPattern("PARALLEL"); clearPreview(); }}>Parallel</button>
@@ -962,6 +967,7 @@ export default function App({ account, onInitialChecksComplete }: {
             {drawMode !== "NONE" && <div className="drawing-note">
               Map editing active · Click to add {drawMode === "POLYGON" ? "survey vertices" : "route waypoints"}.
             </div>}
+            <div className="plan-step"><span>2</span><strong>Survey parameters</strong><small>Spacing · altitude · speed</small></div>
             <div className="survey-controls">
               <label>Line / ring spacing
                 <div className="value-row"><input type="range" min="5" max="100" step="1" value={spacing}
@@ -997,6 +1003,7 @@ export default function App({ account, onInitialChecksComplete }: {
             {survey?.coverage_note && <div className="drawing-note">{survey.coverage_note}
               {survey.pattern === "CIRCULAR" && " Edit the boundary or spacing to reposition the loops."}
             </div>}
+            <div className="plan-step"><span>3</span><strong>Route</strong><small>Waypoints · distance · time</small></div>
             {waypoints.length > 0 && <div className="route-editor">
               <div className="route-editor-head">
                 <strong>Waypoints <span className="route-total">{waypoints.length}</span></strong>
@@ -1029,6 +1036,7 @@ export default function App({ account, onInitialChecksComplete }: {
               <div><span>Route distance</span><strong>{survey ? (survey.route_distance_m/1000).toFixed(2) + " km" : "—"}</strong></div>
               <div><span>Travel time estimate</span><strong>{survey ? (survey.estimated_duration_s/60).toFixed(1) + " min" : "—"}</strong></div>
             </div>
+            <div className="plan-step"><span>4</span><strong>Save &amp; export</strong><small>Drafts · Mission Planner · GeoJSON</small></div>
             <div className="export-actions">
               <button type="button" onClick={exportMissionPlanner} disabled={!current?.home || waypoints.length < 2}
                 title="Export waypoints relative to flight-controller home">Mission Planner file</button>
