@@ -113,16 +113,7 @@ export default function StationAccess() {
           signOut: () => void signOut() } : undefined}/>
         : (session || error) && <main className="station-access">
         <div className="station-access-shell">
-        <aside className="station-access-intro">
-          <span className="station-access-kicker">ACROM DEFENSE</span>
-          <h2>VIHANGA<br/>Operations Console</h2>
-          <p>Telemetry, live vision and mission planning for the VIHANGA unmanned aircraft system.</p>
-          <ul>
-            <li>Authenticated operator access</li>
-            <li>Telemetry-only ground station</li>
-            <li>Live ACPS object detection</li>
-          </ul>
-        </aside>
+        
         <section className="station-access-card">
           <StationMark phase={error ? "attention" : !session || busy ? "checking" : "idle"}/>
           <h1>{session?.required ? "Station sign-in" : error ? "Station connection unavailable" : "Checking station access"}</h1>
