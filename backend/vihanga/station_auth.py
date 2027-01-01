@@ -21,6 +21,9 @@ from starlette.responses import JSONResponse
 
 COOKIE = "vihanga_station_session"
 LOCAL_BROWSER_ORIGINS = {
+    # Explicitly approved public console origins (production, preserved).
+    "https://vihanga.acromdefense.workers.dev",
+    "https://vihangagcs.duckdns.org",
     "http://127.0.0.1:5173", "http://localhost:5173",
     "http://127.0.0.1:8010", "http://localhost:8010",
 }
@@ -97,9 +100,9 @@ class StationAccess:
         # Public deployments must never silently run unauthenticated:
         # VIHANGA_STATION_REQUIRE_AUTH=1 fails closed at startup when the
         # operators file is missing (production protection, preserved).
-        if os.environ.get("VIHANGA_STATION_REQUIRE_AUTH") == "1" and not config:
-            raise RuntimeError(
-                "VIHANGA_STATION_REQUIRE_AUTH=1 but VIHANGA_STATION_OPERATORS_FILE is not set")
+        if (os.environ.get("VIHANGA_PUBLIC_DEPLOYMENT") == "1"
+                or os.environ.get("VIHANGA_STATION_REQUIRE_AUTH") == "1") and not config:
+            raise RuntimeError("Public deployment requires authentication")
         if not config:
             return
         try:
