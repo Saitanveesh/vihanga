@@ -210,7 +210,7 @@ class StationAccess:
             account = self.identify(request.cookies.get(COOKIE, ""))
             if account is None:
                 return JSONResponse({"detail": "Station sign-in required"}, status_code=401)
-            if method not in ("GET", "HEAD", "OPTIONS") and account.role == "viewer":
+            if method not in ("GET", "HEAD", "OPTIONS") and account.role == "viewer" and path != "/api/v1/acps/whep":
                 return JSONResponse({"detail": "Viewer access is read-only"}, status_code=403)
             if path == "/api/v1/vehicles" and method == "POST" and account.role != "admin":
                 return JSONResponse({"detail": "Station administrator required"}, status_code=403)

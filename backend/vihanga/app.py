@@ -20,7 +20,9 @@ import sqlite3
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+import httpx
+from websockets.asyncio.client import connect as ws_connect
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -358,6 +360,74 @@ def create_app(db_path: str | Path | None = None, *, console_dist: str | Path | 
         finally:
             peer.cancel()
             await asyncio.gather(peer, return_exceptions=True)
+
+
+    # --- ACPS same-origin proxy -------------------------------------------
+    # The HTTPS console cannot call the Pi ACPS service at http://...:8892
+    # directly (mixed content). Signalling + detection metadata are small,
+    # so they proxy through this authenticated backend; WebRTC media still
+    # flows directly browser<->aircraft over UDP, never through Oracle.
+    def acps_base() -> str:
+        base = os.environ.get("VIHANGA_ACPS_URL", "http://saitanveesh.tailf3ab6a.ts.net:8892").rstrip("/")
+        if not re.fullmatch(r"http://[a-zA-Z0-9.-]+\.ts\.net:8892", base):
+            raise HTTPException(503, "ACPS service URL is not configured")
+        return base
+
+    @app.post("/api/v1/acps/whep")
+    async def acps_whep(request: Request):
+        body = await request.body()
+        if len(body) > 65536:
+            raise HTTPException(413, "WHEP offer too large")
+        try:
+            async with httpx.AsyncClient(timeout=5) as client:
+                r = await client.post(f"{acps_base()}/whep", content=body,
+                                      headers={"Content-Type": "application/sdp"})
+        except httpx.HTTPError:
+            raise HTTPException(502, "ACPS service unreachable on aircraft")
+        return PlainTextResponse(r.text, status_code=r.status_code,
+                                 media_type="application/sdp")
+
+    @app.get("/api/v1/acps/time")
+    async def acps_time():
+        try:
+            async with httpx.AsyncClient(timeout=3) as client:
+                r = await client.get(f"{acps_base()}/api/time")
+            return JSONResponse(r.json(), status_code=r.status_code)
+        except (httpx.HTTPError, ValueError):
+            raise HTTPException(502, "ACPS service unreachable on aircraft")
+
+    @app.get("/api/v1/acps/state")
+    async def acps_state():
+        try:
+            async with httpx.AsyncClient(timeout=3) as client:
+                r = await client.get(f"{acps_base()}/api/state")
+            return JSONResponse(r.json(), status_code=r.status_code)
+        except (httpx.HTTPError, ValueError):
+            raise HTTPException(502, "ACPS service unreachable on aircraft")
+
+    @app.websocket("/api/v1/acps/ws")
+    async def acps_ws(socket: WebSocket):
+        origin = socket.headers.get("origin")
+        if origin is not None and origin not in allowed_browser_origins():
+            await socket.close(code=1008); return
+        if access.enabled and access.identify(socket.cookies.get(COOKIE, "")) is None:
+            await socket.close(code=1008); return
+        try:
+            base = acps_base()
+        except HTTPException:
+            await socket.close(code=1011); return
+        await socket.accept()
+        try:
+            async with ws_connect(base.replace("http://", "ws://") + "/ws",
+                                  open_timeout=5, close_timeout=2) as upstream:
+                async for message in upstream:
+                    await socket.send_text(message if isinstance(message, str)
+                                           else message.decode())
+        except Exception:
+            pass
+        finally:
+            try: await socket.close()
+            except Exception: pass
 
     @app.on_event("shutdown")
     async def stop_links():
