@@ -6,6 +6,7 @@ import FlightInstruments from "./FlightInstruments";
 import { currentTelemetry, finite, type FlightPoint } from "./flightHistory";
 import useDisplayTelemetry from "./useDisplayTelemetry";
 import NetworkWatch from "./NetworkWatch";
+import AcpsVideo from "./AcpsVideo";
 import { useStationBoot, type BootData } from "./StationBoot";
 import { BrowserSerialReceiver } from "./BrowserSerial";
 import type { ConnectionRequest, ConnectionRole } from "./ConnectionSettings";
@@ -61,9 +62,12 @@ function initialBasemap(): Basemap {
 function privateCameraUrl(value: string): boolean {
   try {
     const url = new URL(value);
-    return url.protocol === "https:" && url.hostname.toLowerCase().endsWith(".ts.net")
+    // ACPS service on the aircraft Pi: tailnet-only (WireGuard encrypted).
+    // HTTPS on 443/8443/8892, or plain HTTP only on the ACPS port 8892.
+    return url.hostname.toLowerCase().endsWith(".ts.net")
       && !url.username && !url.password && !url.search && !url.hash
-      && (url.port === "" || url.port === "443" || url.port === "8443");
+      && ((url.protocol === "https:" && (url.port === "" || url.port === "443" || url.port === "8443" || url.port === "8892"))
+        || (url.protocol === "http:" && url.port === "8892"));
   } catch { return false; }
 }
 function restoredCameras(): Record<string, string> {
@@ -766,7 +770,7 @@ export default function App({ account, onInitialChecksComplete }: {
     try {
       if (!selected) throw new Error("Select an aircraft before configuring video");
       if (!privateCameraUrl(cameraInput))
-        throw new Error("Use a private HTTPS *.ts.net camera URL without credentials or query tokens");
+        throw new Error("Use the private ACPS *.ts.net service URL (http://aircraft.ts.net:8892) without credentials or query tokens");
       const page = new URL(cameraInput).href;
       const pages = { ...cameraPages, [selected]: page };
       setCameraPages(pages);
@@ -1105,15 +1109,14 @@ export default function App({ account, onInitialChecksComplete }: {
               {cameraUrl && <button type="button" aria-pressed={cameraExpanded}
                 onClick={() => setCameraExpanded(open => !open)}>{cameraExpanded ? "Restore size" : "Expand camera"}</button>}<button type="button" className="panel-close" onClick={() => setPanelOpen(false)} aria-label="Close panel" title="Close panel">×</button></div>
             <form onSubmit={setVideo} className="form-stack">
-              <label>Private stream page (HTTPS)<input value={cameraInput} type="url" required
-                placeholder="https://aircraft.ts.net/cam"
+              <label>ACPS service URL (tailnet)<input value={cameraInput} type="url" required
+                placeholder="http://aircraft.ts.net:8892"
                 onChange={e => setCameraInput(e.target.value)}/></label>
               <button className="major" type="submit">Open camera</button>
             </form>
             {cameraUrl && <div className="video-container">
-              <iframe title="Authenticated aircraft camera" src={cameraUrl}
-                referrerPolicy="no-referrer" allow="autoplay; fullscreen" allowFullScreen/>
-              <a href={cameraUrl} target="_blank" rel="noopener noreferrer">Open full camera page ↗</a>
+              <AcpsVideo baseUrl={new URL(cameraUrl).origin}/>
+              <a href={cameraUrl} target="_blank" rel="noopener noreferrer">Open full ACPS dashboard ↗</a>
             </div>}
           </section>}
           {section === "LINK" && <div className={"ops-signal-strip" + (diagnosticsOpen ? " drawer-open" : "")}
