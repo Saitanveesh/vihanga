@@ -815,6 +815,9 @@ export default function App({ account, onInitialChecksComplete }: {
 
   return (
     <div className={"workspace" + (railOpen ? " rail-expanded" : " rail-collapsed")}>
+      <button type="button" className="rail-arrow" aria-expanded={railOpen}
+        aria-label={railOpen ? "Hide navigation" : "Show navigation"}
+        onClick={() => setRailOpen(v => !v)}>{railOpen ? "‹" : "›"}</button>
       <aside className="rail">
         <button type="button" className="identity rail-toggle" aria-expanded={railOpen} aria-label={railOpen ? "Collapse navigation" : "Expand navigation"} onClick={() => setRailOpen(v => !v)}><span className="vihanga-logo"><img src="/vihanga-mark.svg" alt=""/></span><b>VIHANGA</b><span className="rail-chevron" aria-hidden="true">{railOpen ? "‹" : "›"}</span></button>
         <nav aria-label="Workspaces">
@@ -823,13 +826,13 @@ export default function App({ account, onInitialChecksComplete }: {
             {group.items.map(item => <button key={item.label} type="button"
               aria-label={item.label} title={sectionTitles[item.label]}
               className={"rail-item " + (section === item.label ? "selected" : "")}
-              onClick={() => { navigate(item.label); if (item.label === "FLEET") setFleetOpen(v => !v); }} aria-current={section === item.label ? "page" : undefined}>
+              onClick={() => { navigate(item.label); setRailOpen(false); if (item.label === "FLEET") setFleetOpen(v => !v); }} aria-current={section === item.label ? "page" : undefined}>
               <span className="rail-icon" aria-hidden="true"><UiIcon name={item.icon} size={19}/></span>
               <small>{item.name}</small>
             </button>)}
           </div>)}
           <div className="rail-group rail-system-extra">
-            <button type="button" className="rail-item" onClick={() => setDiagnosticsOpen(open => !open)}
+            <button type="button" className="rail-item" onClick={() => { setDiagnosticsOpen(open => !open); setRailOpen(false); }}
               aria-expanded={diagnosticsOpen} disabled={!selected} title="Live link, backup and sensor diagnostics">
               <span className="rail-icon" aria-hidden="true"><UiIcon name="activity" size={19}/></span><small>Diagnostics</small>
             </button>
@@ -1198,7 +1201,7 @@ export default function App({ account, onInitialChecksComplete }: {
             <button type="button" className="ops-summary-button"
               aria-label={diagnosticsOpen ? "Close link and sensors panel" : "Open link and sensors panel"}
               aria-expanded={diagnosticsOpen}
-              onClick={() => setDiagnosticsOpen(open => !open)}>
+              onClick={() => { setDiagnosticsOpen(open => !open); setRailOpen(false); }}>
               {diagnosticsOpen ? "Close panel" : "Link & sensors"}
             </button>
           </div>}

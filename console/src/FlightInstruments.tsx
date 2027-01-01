@@ -39,7 +39,7 @@ function Gauge({ label, value, unit, min, max, detail, zones, onTrend }: {
     <svg viewBox="0 0 140 140" role="img" aria-label={`${label} ${value == null ? "no data" : text(value) + " " + unit}`}>
       <defs>
         <radialGradient id={`face-${label}`} cx="42%" cy="38%">
-          <stop offset="0%" stopColor="#232b33"/><stop offset="78%" stopColor="#12181e"/><stop offset="100%" stopColor="#0a0e12"/>
+          <stop offset="0%" stopColor="#1c1c1c"/><stop offset="78%" stopColor="#101010"/><stop offset="100%" stopColor="#050505"/>
         </radialGradient>
         <linearGradient id={`bezel-${label}`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#5a6672"/><stop offset="45%" stopColor="#242c34"/>
@@ -63,11 +63,10 @@ function Gauge({ label, value, unit, min, max, detail, zones, onTrend }: {
           {Number.isInteger(v) ? v : v.toFixed(1)}</text>;
       })}
       <polygon points={`${nx},${ny} ${70 + (ty - 70) * .28 - (ny - 70) * .07},${70 + (tx - 70) * .07 + (ty - 70) * .28} ${tx},${ty} ${70 + (ty - 70) * .28 + (ny - 70) * .07},${70 - (tx - 70) * .07 + (ty - 70) * .28}`}
-        fill={value == null ? "#5b6771" : "#f2f5f7"} stroke="#0a0e12" strokeWidth=".6"/>
+        fill={value == null ? "#5b6771" : "#f2f5f7"} stroke="#050505" strokeWidth=".6"/>
       <circle cx="70" cy="70" r="6.5" fill="#2b343d" stroke="#8b97a3" strokeWidth="1.2"/>
       <circle cx="70" cy="70" r="2.2" fill="#0d1116"/>
-      <text x="70" y="103" textAnchor="middle" className="inst-unit">{unit}</text>
-      {value == null && <text x="70" y="52" textAnchor="middle" className="inst-nodata">NO DATA</text>}
+      {value == null ? <text x="70" y="106" textAnchor="middle" className="inst-nodata">NO DATA</text> : <text x="70" y="103" textAnchor="middle" className="inst-unit">{unit}</text>}
     </svg>
     <div className="gauge-value"><strong>{text(value)}</strong><span>{unit}</span></div>
     <div className="gauge-scale"><span>{min}</span><small>{detail || " "}</small><span>{max}</span></div>
@@ -132,7 +131,7 @@ function Heading({ yaw }: { yaw: number | null }) {
     <h3>Heading</h3>
     <svg viewBox="0 0 140 140" role="img" aria-label={heading == null ? "Heading no data" : `Heading ${Math.round(heading)} degrees`}>
       <circle cx="70" cy="70" r="67" fill="#242c34"/>
-      <circle cx="70" cy="70" r="60" fill="#12181e" stroke="#05080a" strokeWidth="1.5"/>
+      <circle cx="70" cy="70" r="60" fill="#101010" stroke="#05080a" strokeWidth="1.5"/>
       <g transform={`rotate(${heading == null ? 0 : -heading} 70 70)`} opacity={heading == null ? .4 : 1}>
         {Array.from({ length: 36 }, (_, i) => i * 10).map(a => {
           const major = a % 30 === 0;

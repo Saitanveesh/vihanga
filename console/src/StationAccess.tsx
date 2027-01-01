@@ -116,7 +116,7 @@ export default function StationAccess() {
         
         <section className="station-access-card">
           <StationMark phase={error ? "attention" : !session || busy ? "checking" : "idle"}/>
-          <h1>{session?.required ? "Station sign-in" : error ? "Station connection unavailable" : "Checking station access"}</h1>
+          <h1>{session?.required ? "Sign in" : error ? "Station connection unavailable" : "Checking station access"}</h1>
           {error && <p role="alert">{error}</p>}
           {session?.required ? <form className="form-stack" onSubmit={signIn}>
             <label>Operator name<input required autoComplete="username" maxLength={64} value={username}
@@ -126,7 +126,6 @@ export default function StationAccess() {
             <div className="boot-actions"><button disabled={busy}>{busy ? "Signing in" : "Sign in"}</button></div>
           </form> : error && <div className="boot-actions"><button type="button"
             onClick={() => { setError(""); setShowSplash(true); setRetry(value => value + 1); }}>Retry</button></div>}
-          <p className="station-access-foot">Authorised operators only. All sessions are recorded by the station.</p>
         </section>
         </div>
       </main>}
