@@ -289,3 +289,40 @@ body,.workspace{font-family:var(--ops-font);background:var(--ops-bg);color:var(-
 .plan-ok{background:#14301f;color:#a7e8c0;border:1px solid #27633f}
 .float-panel,.toolbar,.rail,.plan-panel{border-radius:5px;box-shadow:none}
 button{border-radius:4px}
+
+/* v4 final: black, hidden sliding nav, bare logo, minimal login */
+:root{--ops-bg:#000;--ops-rail:#050505;--ops-panel:#0d0d0d;--ops-panel-2:#161616;
+  --ops-line:#2b2b2b;--ops-line-soft:#1e1e1e;--ops-text:#f2f2f2;--ops-muted:#a8a8a8;--ops-faint:#737373}
+body,.workspace,.workspace .main-area,.station-access{background:#000!important}
+.workspace .toolbar,.workspace .instrument-titlebar,.workspace .station-statusbar{background:#050505}
+.workspace .float-panel{background:#0d0d0df5;backdrop-filter:none}
+.workspace{position:relative}
+.workspace .rail{position:absolute;left:0;top:0;bottom:0;width:196px;flex:none;z-index:60;
+  background:#050505;border-right:1px solid #262626;transform:translateX(-102%);
+  transition:transform .24s cubic-bezier(.2,.8,.25,1);visibility:hidden}
+.workspace.rail-expanded .rail{transform:none;visibility:visible}
+.workspace .rail nav{padding:8px}
+.workspace .rail-item{justify-content:flex-start}
+.rail-collapsed .rail-item small,.rail-collapsed .rail-heading,.rail-collapsed .identity b{display:block}
+.rail-arrow{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:61;
+  width:22px;height:64px;border:1px solid #333;border-left:0;border-radius:0 6px 6px 0;
+  background:#111;color:#e8a33d;font-size:18px;cursor:pointer;padding:0}
+.rail-arrow:hover{background:#1c1c1c}
+.workspace.rail-expanded .rail-arrow{left:196px;transition:left .24s cubic-bezier(.2,.8,.25,1)}
+.workspace .identity .vihanga-logo,.identity .vihanga-logo{border:0;background:transparent;
+  border-radius:0;box-shadow:none;width:36px;height:36px}
+.identity .vihanga-logo img{border-radius:0}
+.station-mark-logo{display:block;margin:0 auto;background:transparent;border:0;border-radius:0}
+.station-access{background:#000!important;padding:24px}
+.station-access-shell{width:min(340px,92vw)}
+.station-access-card{background:transparent!important;border:0!important;box-shadow:none!important;
+  padding:0!important;text-align:left}
+.station-access .station-mark{padding:0}
+.station-access .station-mark-name{text-align:center;margin-top:10px}
+.station-access .station-mark-name strong{font-size:20px;letter-spacing:.34em}
+.station-access .station-mark-name span{display:none}
+.station-access h1{font-size:15px;font-weight:650;color:#a8a8a8;margin:26px 0 16px;letter-spacing:.04em}
+.station-access .form-stack input{background:#0a0a0a;border:1px solid #2e2e2e;border-radius:4px}
+.station-access .boot-actions button{border-radius:4px}
+.workspace .video-panel{width:min(760px,calc(100% - 48px));left:36px;transform:none}
+@media(max-width:700px){.workspace .video-panel{left:28px;width:calc(100% - 36px)}}
