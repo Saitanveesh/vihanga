@@ -56,11 +56,19 @@ export default {
         "Telemetry connection requests are allowed; other changes must be made on the station.");
     }
     const backend = env.BACKEND || env.STATION;
-    const upstream = backend
-      ? await backend.fetch(request)
-      : env.STATION_ORIGIN
-        ? await fetch(new URL(url.pathname + url.search, env.STATION_ORIGIN), request)
-        : null;
+    let upstream = null;
+    try {
+      // VPC service bindings route by the URL's protocol/host/port, so
+      // rewrite to the station backend's loopback origin on Oracle.
+      const target = new URL(url.pathname + url.search, env.STATION_TARGET || "http://localhost:8010");
+      upstream = backend
+        ? await backend.fetch(new Request(target, request))
+        : env.STATION_ORIGIN
+          ? await fetch(new URL(url.pathname + url.search, env.STATION_ORIGIN), request)
+          : null;
+    } catch (error) {
+      return jsonError(502, "Station backend unreachable: " + (error && error.message ? error.message : "proxy error"));
+    }
     if (!upstream) {
       return jsonError(503, "Station backend is not configured on this deployment.");
     }
@@ -70,11 +78,8 @@ export default {
     if (url.pathname === "/" || url.pathname.endsWith(".html")) {
       headers.set("x-vihanga-console", "production");
     }
-    return new Response(upstream.body, {
-      status: upstream.status,
-      statusText: upstream.statusText,
-      headers,
-      webSocket: upstream.webSocket,
-    });
+    const init = { status: upstream.status, statusText: upstream.statusText, headers };
+    if (upstream.webSocket) init.webSocket = upstream.webSocket;
+    return new Response(upstream.body, init);
   },
 };
