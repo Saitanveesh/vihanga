@@ -1218,8 +1218,8 @@ export default function App({ account, onInitialChecksComplete }: {
           {(location || observedTrack.length > 0 || waypoints.length > 0 || basemap === "grid") &&
             <div className="map-coordinates">
               {location && <span>{location.latitude.toFixed(5)}°, {location.longitude.toFixed(5)}°</span>}
-              {observedTrack.length > 0 && <span> · Blue: observed track</span>}
-              {waypoints.length > 0 && <span> · Amber: route draft</span>}
+              {observedTrack.length > 0 && <span> · White: observed track</span>}
+              {waypoints.length > 0 && <span> · Grey: route draft</span>}
               {basemap === "grid" && <span> · Offline map</span>}
             </div>}
           {alert && <div className="toast error" role="alert">{alert}<button onClick={() => setAlert("")}>×</button></div>}

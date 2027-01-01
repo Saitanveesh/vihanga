@@ -118,15 +118,15 @@ export default function AcpsVideo({ baseUrl }: { baseUrl: string }) {
             ctx.font = "15px system-ui";
             for (const d of msg.detections) {
               const [x, y, w, h] = d.bbox;
-              ctx.strokeStyle = "#00ff66";
+              ctx.strokeStyle = "#f2f2f2";
               ctx.strokeRect(x * sx, y * sy, w * sx, h * sy);
               const label = `#${d.track_id} ${d.label} ${d.confidence.toFixed(2)}`;
-              ctx.fillStyle = "#00ff66";
+              ctx.fillStyle = "#f2f2f2";
               ctx.fillRect(x * sx, Math.max(0, y * sy - 20), 8 * label.length, 20);
               ctx.fillStyle = "#000";
               ctx.fillText(label, x * sx + 3, Math.max(14, y * sy - 5));
             }
-            ctx.fillStyle = "#ffff00";
+            ctx.fillStyle = "#f2f2f2";
             ctx.fillText(
               `overlay age ${overlayAgeMs(msg, Date.now(), offsetRef.current).toFixed(0)} ms · infer ${msg.infer_ms.toFixed(1)} ms · ${msg.fps.toFixed(1)} fps`,
               10, 20,

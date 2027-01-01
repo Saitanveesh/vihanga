@@ -111,12 +111,12 @@ function installWaypointBadges(map: MapLibreMap, count: number) {
     context.clearRect(0, 0, 64, 64);
     context.beginPath();
     context.arc(32, 32, 25, 0, Math.PI * 2);
-    context.fillStyle = "#ffca72";
+    context.fillStyle = "#f2f2f2";
     context.fill();
     context.lineWidth = 5;
-    context.strokeStyle = "#131d28";
+    context.strokeStyle = "#000000";
     context.stroke();
-    context.fillStyle = "#131d28";
+    context.fillStyle = "#000000";
     context.fillText(String(index), 32, 33);
     map.addImage(id, context.getImageData(0, 0, 64, 64), { pixelRatio: 2 });
   }
@@ -174,23 +174,23 @@ export default function GeoMap({
       map.addSource("vihanga-geometry", { type: "geojson", data: data.current, tolerance: 0 });
       map.addLayer({ id: "survey-fill", type: "fill", source: "vihanga-geometry",
         filter: ["==", ["get", "kind"], "survey"],
-        paint: { "fill-color": "#318858", "fill-opacity": .26 } });
+        paint: { "fill-color": "#666666", "fill-opacity": .26 } });
       map.addLayer({ id: "survey-boundary", type: "line", source: "vihanga-geometry",
         filter: ["in", ["get", "kind"], ["literal", ["survey", "outline"]]],
-        paint: { "line-color": "#cde8ce", "line-width": 2.8, "line-opacity": .97 } });
+        paint: { "line-color": "#d9d9d9", "line-width": 2.8, "line-opacity": .97 } });
       map.addLayer({ id: "observed-track", type: "line", source: "vihanga-geometry",
         filter: ["==", ["get", "kind"], "observed_track"],
-        paint: { "line-color": "#30b9ff", "line-width": 3,
+        paint: { "line-color": "#ffffff", "line-width": 3,
                  "line-opacity": .84 } });
       map.addLayer({ id: "route-line", type: "line", source: "vihanga-geometry",
         filter: ["==", ["get", "kind"], "route"],
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": "#ffca72", "line-width": 3.4, "line-opacity": .94 } });
+        paint: { "line-color": "#f2f2f2", "line-width": 3.4, "line-opacity": .94 } });
       map.addLayer({ id: "waypoint-points", type: "circle", source: "vihanga-geometry",
         filter: ["==", ["get", "kind"], "waypoint"],
         paint: {
           "circle-radius": ["case", ["boolean", ["get", "selected"], false], 15, 3],
-          "circle-color": "#ffca72", "circle-stroke-color": "#131d28", "circle-stroke-width": 1.5
+          "circle-color": "#f2f2f2", "circle-stroke-color": "#000000", "circle-stroke-width": 1.5
         } });
       map.addLayer({ id: "waypoint-numbers", minzoom: 16, type: "symbol", source: "vihanga-geometry",
         filter: ["all", ["==", ["get", "kind"], "waypoint"], ["<=", ["get", "index"], 200],
@@ -218,11 +218,11 @@ export default function GeoMap({
       });
       map.addLayer({ id: "boundary-handles", type: "circle", source: "vihanga-geometry",
         filter: ["==", ["get", "kind"], "vertex"],
-        paint: { "circle-radius": 6, "circle-color": "#f7e9cd", "circle-stroke-color": "#284650",
+        paint: { "circle-radius": 6, "circle-color": "#e6e6e6", "circle-stroke-color": "#333333",
           "circle-stroke-width": 2 } });
       map.addLayer({ id: "live-aircraft", type: "circle", source: "vihanga-geometry",
         filter: ["==", ["get", "kind"], "aircraft"],
-        paint: { "circle-radius": 10, "circle-color": "#2ecbff", "circle-stroke-color": "#fff",
+        paint: { "circle-radius": 10, "circle-color": "#ffffff", "circle-stroke-color": "#fff",
           "circle-stroke-width": 3 } });
     };
     map.on("style.load", install);
