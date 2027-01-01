@@ -73,6 +73,18 @@ class Login(BaseModel):
     password: str = Field(max_length=256, min_length=1)
 
 
+def _secure_cookie(request: Request) -> bool:
+    """Session cookies are Secure by default.
+
+    Behind the Cloudflare VPC proxy the backend sees http://localhost, so
+    scheme alone would drop the Secure flag on the public deployment.
+    Only an explicit VIHANGA_STATION_SECURE_COOKIES=0 (local dev) disables it.
+    """
+    if os.environ.get("VIHANGA_STATION_SECURE_COOKIES") == "0":
+        return False
+    return True
+
+
 class StationAccess:
     def __init__(self):
         self.operators = {}
@@ -82,6 +94,12 @@ class StationAccess:
         self.dummy = (token_bytes(16), token_bytes(64))
         config = os.environ.get("VIHANGA_STATION_OPERATORS_FILE")
         self.enabled = bool(config)
+        # Public deployments must never silently run unauthenticated:
+        # VIHANGA_STATION_REQUIRE_AUTH=1 fails closed at startup when the
+        # operators file is missing (production protection, preserved).
+        if os.environ.get("VIHANGA_STATION_REQUIRE_AUTH") == "1" and not config:
+            raise RuntimeError(
+                "VIHANGA_STATION_REQUIRE_AUTH=1 but VIHANGA_STATION_OPERATORS_FILE is not set")
         if not config:
             return
         try:
@@ -158,7 +176,7 @@ class StationAccess:
             token = await self.login(payload)
             self.sessions.pop(self.key(request.cookies.get(COOKIE, "")), None)
             response.set_cookie(COOKIE, token, max_age=self.ttl, httponly=True, samesite="strict",
-                                secure=request.url.scheme == "https")
+                                secure=_secure_cookie(request))
             response.headers["Cache-Control"] = "no-store"
             return {"required": True, "username": payload.username,
                     "role": self.operators[payload.username][0].role}
@@ -167,7 +185,7 @@ class StationAccess:
         async def sign_out(request: Request, response: Response):
             self.sessions.pop(self.key(request.cookies.get(COOKIE, "")), None)
             response.delete_cookie(COOKIE, httponly=True, samesite="strict",
-                                   secure=request.url.scheme == "https")
+                                   secure=_secure_cookie(request))
             response.headers["Cache-Control"] = "no-store"
             return {"required": self.enabled, "username": None, "role": None}
 
