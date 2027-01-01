@@ -443,6 +443,7 @@ export default function App({ account, onInitialChecksComplete }: {
     setSelectedWaypoint(null);
   }
   const [cameraExpanded, setCameraExpanded] = useState(false);
+  const [railOpen, setRailOpen] = useState(false);
   useEffect(() => {
     if (!cameraExpanded) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setCameraExpanded(false); };
@@ -813,21 +814,32 @@ export default function App({ account, onInitialChecksComplete }: {
   if (!boot.initialized) return null;
 
   return (
-    <div className="workspace">
+    <div className={"workspace" + (railOpen ? " rail-expanded" : " rail-collapsed")}>
       <aside className="rail">
-        <div className="identity"><span className="vihanga-logo"><img src="/vihanga-mark.svg" alt=""/></span><b>VIHANGA</b></div>
+        <button type="button" className="identity rail-toggle" aria-expanded={railOpen} aria-label={railOpen ? "Collapse navigation" : "Expand navigation"} onClick={() => setRailOpen(v => !v)}><span className="vihanga-logo"><img src="/vihanga-mark.svg" alt=""/></span><b>VIHANGA</b><span className="rail-chevron" aria-hidden="true">{railOpen ? "‹" : "›"}</span></button>
         <nav aria-label="Workspaces">
           {navGroups.map(group => <div className="rail-group" key={group.heading}>
             <span className="rail-heading">{group.heading}</span>
             {group.items.map(item => <button key={item.label} type="button"
               aria-label={item.label} title={sectionTitles[item.label]}
               className={"rail-item " + (section === item.label ? "selected" : "")}
-              onClick={() => navigate(item.label)} aria-current={section === item.label ? "page" : undefined}>
+              onClick={() => { navigate(item.label); if (item.label === "FLEET") setFleetOpen(v => !v); }} aria-current={section === item.label ? "page" : undefined}>
               <span className="rail-icon" aria-hidden="true"><UiIcon name={item.icon} size={19}/></span>
               <small>{item.name}</small>
             </button>)}
           </div>)}
+          <div className="rail-group rail-system-extra">
+            <button type="button" className="rail-item" onClick={() => setDiagnosticsOpen(open => !open)}
+              aria-expanded={diagnosticsOpen} disabled={!selected} title="Live link, backup and sensor diagnostics">
+              <span className="rail-icon" aria-hidden="true"><UiIcon name="activity" size={19}/></span><small>Diagnostics</small>
+            </button>
+          </div>
         </nav>
+        <div className="rail-foot">
+          {account && <button type="button" className="rail-item rail-signout" title={account.name + " · " + account.role} onClick={account.signOut}>
+            <span className="rail-icon" aria-hidden="true"><UiIcon name="shield" size={19}/></span><small>Sign out</small>
+          </button>}
+        </div>
       </aside>
       {fleetOpen && <aside className="fleetbar">
         <div className="fleetbar-head"><span>AIRCRAFT</span><strong>{vehicles.length}</strong></div>
@@ -872,27 +884,13 @@ export default function App({ account, onInitialChecksComplete }: {
             {active && <span className="toolbar-subtitle">{active.label}</span>}
           </div>
           <div className="toolbar-right">
-            {account && <button type="button" className="toolbar-button" title={account.name + " · " + account.role}
-              onClick={account.signOut}>Sign out</button>}
-            {!boot.ready && <button type="button" className="toolbar-button" disabled={!boot.finished}
+                        {!boot.ready && <button type="button" className="toolbar-button" disabled={!boot.finished}
               onClick={boot.retry}>{boot.finished ? "Retry startup checks" : "Checking station"}</button>}
-            <button type="button" className="toolbar-button fleet-toggle"
-              aria-label={fleetOpen ? "Hide aircraft list" : "Show aircraft list"}
-              aria-pressed={fleetOpen} onClick={() => setFleetOpen(v => !v)}>
-              <UiIcon name="fleet" size={15}/> {fleetOpen ? "Hide aircraft" : "Aircraft"}
-            </button>
-            <span className={"link-chip " + (displaySample?.status === "LIVE" ? "ok" : "")}>
+                        <span className={"link-chip " + (displaySample?.status === "LIVE" ? "ok" : "")}>
               <span className="chip-dot"/>{linkLabel(displaySample?.status)}
             </span>
             <span className="vehicle-chip">{active?.vehicle_id || "NO AIRCRAFT"}</span>
-            <button type="button" className="toolbar-button diagnostics-toggle"
-              onClick={() => setDiagnosticsOpen(open => !open)}
-              aria-expanded={diagnosticsOpen}
-              aria-label={diagnosticsOpen ? "Hide link diagnostics" : "Show link diagnostics"}
-              disabled={!selected} title="Live link, backup and sensor diagnostics">
-              <UiIcon name="activity" size={16}/> Diagnostics
-            </button>
-            <button className="toolbar-button accent" onClick={() => openConnection()}
+                        <button className="toolbar-button accent" onClick={() => openConnection()}
               disabled={!selected || account?.role === "viewer"} title="Configure primary or backup telemetry receiver">
               <UiIcon name="radio" size={15}/> Connections
             </button>
@@ -1048,6 +1046,7 @@ export default function App({ account, onInitialChecksComplete }: {
             </div>
             <button type="button" className="major" disabled={busy || polygon.length < 3}
               onClick={() => void preview()}>{busy ? "Working…" : "Generate coverage route"}</button>
+            {(alert || notice) && <div className={alert ? "plan-feedback plan-error" : "plan-feedback plan-ok"} role={alert ? "alert" : "status"}>{alert || notice}</div>}
             {survey?.coverage_note && <div className="drawing-note">{survey.coverage_note}
               {survey.pattern === "CIRCULAR" && " Edit the boundary or spacing to reposition the loops."}
             </div>}

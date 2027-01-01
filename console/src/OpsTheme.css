@@ -271,3 +271,21 @@ body,.workspace{font-family:var(--ops-font);background:var(--ops-bg);color:var(-
   letter-spacing:.13em;text-transform:uppercase;color:var(--ops-faint)}
 .workspace .planner-live-stats strong{font-size:15px;font-variant-numeric:tabular-nums}
 @media (max-width:600px){.workspace .planner-templates{grid-template-columns:1fr}}
+
+/* v3: collapsible rail, login-only, industrial restraint */
+.workspace .rail{transition:width .22s ease;overflow:hidden;display:flex;flex-direction:column}
+.workspace.rail-collapsed .rail{width:60px}
+.workspace.rail-expanded .rail{width:188px}
+.rail-collapsed .rail-item small,.rail-collapsed .rail-heading,.rail-collapsed .identity b{display:none}
+.rail-collapsed .rail-item{justify-content:center}
+.rail-toggle{background:none;border:0;color:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%}
+.rail-chevron{margin-left:auto;font-size:16px;color:#9a9a9a}
+.rail-foot{margin-top:auto;border-top:1px solid #2c2c2c;padding:8px 0}
+.station-access{display:grid;place-items:center;min-height:100vh}
+.station-access-shell{display:block;width:min(400px,92vw)}
+.station-access-card{border-radius:6px}
+.plan-feedback{padding:9px 11px;border-radius:5px;font-size:13px;margin:8px 0}
+.plan-error{background:#3a1717;color:#ffb4b4;border:1px solid #7a2d2d}
+.plan-ok{background:#14301f;color:#a7e8c0;border:1px solid #27633f}
+.float-panel,.toolbar,.rail,.plan-panel{border-radius:5px;box-shadow:none}
+button{border-radius:4px}

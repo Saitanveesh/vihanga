@@ -130,7 +130,7 @@ it("removes a saved route from the map while another aircraft is selected", asyn
     fireEvent.click(await screen.findByRole("button", { name: "HISTORY" }));
     fireEvent.click(await screen.findByRole("button", { name: /Survey Alpha/ }));
     await screen.findByRole("button", { name: "Map test target (2 points)" });
-    fireEvent.click(screen.getByRole("button", { name: "Show aircraft list" }));
+    fireEvent.click(screen.getByRole("button", { name: "FLEET" }));
     fireEvent.click(screen.getByText("Bravo", { exact: true }));
     expect(screen.getByRole("button", { name: "Map test target (0 points)" })).toBeTruthy();
   } finally {

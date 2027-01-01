@@ -9,6 +9,8 @@ assert.equal(isAllowed("POST", "/api/v1/station/login"), true);
 assert.equal(isAllowed("POST", "/api/v1/links/cloud"), true);
 assert.equal(isAllowed("POST", "/api/v1/links/backup/cloud"), true);
 assert.equal(isAllowed("POST", "/api/v1/links/select/AH-HW-001/PRIMARY"), true);
+assert.equal(isAllowed("POST", "/api/v1/surveys/preview"), true);
+assert.equal(isAllowed("POST", "/api/v1/surveys/circular/preview"), true);
 assert.equal(isAllowed("DELETE", "/api/v1/links/AH-HW-001"), true);
 
 // Writes that must stay blocked at the public edge.

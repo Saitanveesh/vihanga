@@ -30,7 +30,7 @@ const street = {
   version: 8,
   sources: {
     tiles: {
-      type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256,
+      type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19,
       attribution: "© OpenStreetMap contributors"
     }
   },
@@ -42,7 +42,7 @@ const imagery = {
     tiles: {
       type: "raster",
       tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
-      tileSize: 256,
+      tileSize: 256, maxzoom: 18,
       attribution: "Tiles © Esri; imagery © Esri, Maxar, Earthstar Geographics, GIS User Community"
     }
   },
@@ -159,7 +159,7 @@ export default function GeoMap({
       map = new maplibregl.Map({
         container: mount.current,
         style: basemaps[basemap] as any,
-        center: [77.5946, 12.9716], zoom: 12.4,
+        center: [77.5946, 12.9716], zoom: 12.4, maxZoom: 20,
         attributionControl: { compact: true }
       });
     } catch {
@@ -367,7 +367,7 @@ export default function GeoMap({
       const mapWidth = mount.current?.clientWidth || 1000;
       const left = Math.max(36, Math.min(fitLeftPadding, Math.floor(mapWidth * .38)));
       map.fitBounds(bounds, {
-        padding: {top:90,bottom:110,left,right:64},maxZoom:19,duration:650
+        padding: {top:90,bottom:110,left,right:64},maxZoom:20,duration:650
       });
     }
   }, [fitSignal, fitLeftPadding]);
