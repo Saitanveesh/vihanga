@@ -326,3 +326,54 @@ body,.workspace,.workspace .main-area,.station-access{background:#000!important}
 .station-access .boot-actions button{border-radius:4px}
 .workspace .video-panel{width:min(760px,calc(100% - 48px));left:36px;transform:none}
 @media(max-width:700px){.workspace .video-panel{left:28px;width:calc(100% - 36px)}}
+
+/* v5: 75/25 map/instruments, black-and-white, Mission Planner font */
+:root{
+  --ops-accent:#f2f2f2; --ops-accent-ink:#000;
+  --ops-live:#4caf6d; --ops-warn:#d8d8d8; --ops-danger:#d64545; --ops-info:#d8d8d8;
+  --ops-font:"Segoe UI",Tahoma,Verdana,Arial,sans-serif;
+  --ops-mono:"Segoe UI",Tahoma,Verdana,Arial,sans-serif;
+  --mission:#f2f2f2;
+}
+body,.workspace,.station-access{font-family:var(--ops-font);letter-spacing:0}
+.workspace *{font-variant-numeric:tabular-nums}
+.workspace .toolbar .toolbar-button.accent:hover:not(:disabled),
+.station-access .boot-actions button:hover:not(:disabled){background:#d9d9d9}
+.workspace input:focus,.workspace select:focus,.workspace textarea:focus,
+.station-access .form-stack input:focus{border-color:#f2f2f2;box-shadow:0 0 0 2px rgb(255 255 255/.25)}
+.workspace .drawing-note{background:#141414;border-color:#3a3a3a;color:#e6e6e6}
+.workspace .route-row.picked{background:#1c1c1c}
+.workspace .planner-templates button.active{background:#1c1c1c}
+.workspace .inst-nodata{fill:#f2f2f2}
+.workspace .inst-tick-label{fill:#f2f2f2}
+.workspace .inst-unit{fill:#a8a8a8}
+.workspace .inst-compass{fill:#bdbdbd}
+.workspace .acps-det{background:#f2f2f2;border-color:#f2f2f2;color:#000}
+.rail-arrow{color:#f2f2f2}
+.workspace .link-chip.ok{color:#7fc98f;border-color:#2e4a35;background:#0d1710}
+
+/* Layout: map 75%, instruments 25% of the space between toolbar and status bar */
+.workspace .main-area{display:grid;height:100%;min-height:0;
+  grid-template-rows:auto minmax(0,3fr) minmax(0,1fr) auto}
+.workspace .main-area:has(>.station-instrument-area[hidden]){
+  grid-template-rows:auto minmax(0,1fr) 0 auto}
+.workspace .map-stage{min-height:0;height:auto}
+.workspace .station-instrument-area{min-height:0;overflow:hidden}
+.workspace .station-instruments{height:100%;display:flex;flex-direction:column;min-height:0}
+.workspace .instrument-titlebar{min-height:29px;flex:0 0 auto}
+.workspace .station-gauge-grid{flex:1;min-height:0;padding:5px 10px;align-items:center}
+.workspace .inst-gauge svg,.workspace .inst-heading svg{width:min(100%,116px)}
+.workspace .inst-attitude svg{width:min(100%,188px)}
+.workspace .station-gauge-grid h3{font-size:10.5px}
+.workspace .gauge-value strong,.workspace .station-heading>strong{font-size:16px}
+.workspace .station-flight-readouts strong{font-size:16px}
+.workspace .station-flight-readouts section{padding-block:2px}
+@media (max-height:760px){
+  .workspace .inst-gauge svg,.workspace .inst-heading svg{width:min(100%,92px)}
+  .workspace .inst-attitude svg{width:min(100%,150px)}
+  .workspace .instrument-titlebar{min-height:25px}
+}
+:root{--c-route:#d9d9d9;--c-accent:#d9d9d9;--c-live:#bdbdbd}
+.workspace{--station-accent:#f2f2f2;--station-warn:#d8d8d8;--station-live:#7fc98f;
+  --station-ui:"Segoe UI",Tahoma,Verdana,Arial,sans-serif;
+  --station-mono:"Segoe UI",Tahoma,Verdana,Arial,sans-serif}

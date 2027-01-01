@@ -42,8 +42,8 @@ function Gauge({ label, value, unit, min, max, detail, zones, onTrend }: {
           <stop offset="0%" stopColor="#1c1c1c"/><stop offset="78%" stopColor="#101010"/><stop offset="100%" stopColor="#050505"/>
         </radialGradient>
         <linearGradient id={`bezel-${label}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#5a6672"/><stop offset="45%" stopColor="#242c34"/>
-          <stop offset="72%" stopColor="#454f59"/><stop offset="100%" stopColor="#161c22"/>
+          <stop offset="0%" stopColor="#6e6e6e"/><stop offset="45%" stopColor="#262626"/>
+          <stop offset="72%" stopColor="#4a4a4a"/><stop offset="100%" stopColor="#141414"/>
         </linearGradient>
       </defs>
       <circle cx="70" cy="70" r="67" fill={`url(#bezel-${label})`}/>
@@ -55,7 +55,7 @@ function Gauge({ label, value, unit, min, max, detail, zones, onTrend }: {
         const [x0, y0] = polar(70, 70, major ? 42 : 46, gaugeAngle(frac(v)));
         const [x1, y1] = polar(70, 70, 49, gaugeAngle(frac(v)));
         return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1}
-          stroke={major ? "#e8edf1" : "#7d8b97"} strokeWidth={major ? 2 : 1}/>;
+          stroke={major ? "#f2f2f2" : "#8a8a8a"} strokeWidth={major ? 2 : 1}/>;
       })}
       {majors.map(v => {
         const [x, y] = polar(70, 70, 34, gaugeAngle(frac(v)));
@@ -63,9 +63,9 @@ function Gauge({ label, value, unit, min, max, detail, zones, onTrend }: {
           {Number.isInteger(v) ? v : v.toFixed(1)}</text>;
       })}
       <polygon points={`${nx},${ny} ${70 + (ty - 70) * .28 - (ny - 70) * .07},${70 + (tx - 70) * .07 + (ty - 70) * .28} ${tx},${ty} ${70 + (ty - 70) * .28 + (ny - 70) * .07},${70 - (tx - 70) * .07 + (ty - 70) * .28}`}
-        fill={value == null ? "#5b6771" : "#f2f5f7"} stroke="#050505" strokeWidth=".6"/>
-      <circle cx="70" cy="70" r="6.5" fill="#2b343d" stroke="#8b97a3" strokeWidth="1.2"/>
-      <circle cx="70" cy="70" r="2.2" fill="#0d1116"/>
+        fill={value == null ? "#666666" : "#f2f2f2"} stroke="#050505" strokeWidth=".6"/>
+      <circle cx="70" cy="70" r="6.5" fill="#2b2b2b" stroke="#9a9a9a" strokeWidth="1.2"/>
+      <circle cx="70" cy="70" r="2.2" fill="#0d0d0d"/>
       {value == null ? <text x="70" y="106" textAnchor="middle" className="inst-nodata">NO DATA</text> : <text x="70" y="103" textAnchor="middle" className="inst-unit">{unit}</text>}
     </svg>
     <div className="gauge-value"><strong>{text(value)}</strong><span>{unit}</span></div>
@@ -88,7 +88,7 @@ function Attitude({ roll, pitch }: { roll: number | null; pitch: number | null }
         </linearGradient>
         <clipPath id="horizon-clip"><rect x="6" y="6" width="188" height="116" rx="14"/></clipPath>
       </defs>
-      <rect x="2" y="2" width="196" height="124" rx="17" fill="#161c22" stroke="#454f59" strokeWidth="3"/>
+      <rect x="2" y="2" width="196" height="124" rx="17" fill="#141414" stroke="#4a4a4a" strokeWidth="3"/>
       <g clipPath="url(#horizon-clip)">
         {valid ? <g transform={`translate(100 64) rotate(${-roll}) translate(0 ${clamp(pitch, -60, 60) * pxPerDeg})`}>
           <rect x="-220" y="-320" width="440" height="320" fill="url(#sky)"/>
@@ -99,22 +99,22 @@ function Attitude({ roll, pitch }: { roll: number | null; pitch: number | null }
             <text x="-42" y={-m * pxPerDeg + 3.5} textAnchor="end" className="inst-ladder">{Math.abs(m)}</text>
             <text x="42" y={-m * pxPerDeg + 3.5} className="inst-ladder">{Math.abs(m)}</text>
           </g>)}
-        </g> : <rect x="6" y="6" width="188" height="116" fill="#141a20"/>}
+        </g> : <rect x="6" y="6" width="188" height="116" fill="#111111"/>}
         {/* roll scale */}
-        <g stroke="#e8edf1" strokeWidth="1.8">
+        <g stroke="#f2f2f2" strokeWidth="1.8">
           {[-60, -45, -30, -20, -10, 0, 10, 20, 30, 45, 60].map(a => {
             const [x0, y0] = polar(100, 64, a % 30 === 0 ? 50 : 54, a);
             const [x1, y1] = polar(100, 64, 58, a);
             return <line key={a} x1={x0} y1={y0} x2={x1} y2={y1}/>;
           })}
         </g>
-        {valid && <polygon points="100,12 94,22 106,22" fill="#e8a33d"
+        {valid && <polygon points="100,12 94,22 106,22" fill="#f2f2f2"
           transform={`rotate(${-roll} 100 64)`}/>}
         {/* fixed aircraft symbol */}
-        <g stroke="#e8a33d" strokeWidth="4" strokeLinecap="round" fill="none">
+        <g stroke="#f2f2f2" strokeWidth="4" strokeLinecap="round" fill="none">
           <path d="M 52 64 L 86 64 L 94 72"/><path d="M 148 64 L 114 64 L 106 72"/>
         </g>
-        <circle cx="100" cy="64" r="4" fill="#e8a33d" stroke="#14100a"/>
+        <circle cx="100" cy="64" r="4" fill="#f2f2f2" stroke="#000"/>
         {!valid && <text x="100" y="92" textAnchor="middle" className="inst-nodata">NO DATA</text>}
       </g>
     </svg>
@@ -130,7 +130,7 @@ function Heading({ yaw }: { yaw: number | null }) {
   return <section className="station-heading inst-heading" aria-label="Heading from flight controller yaw">
     <h3>Heading</h3>
     <svg viewBox="0 0 140 140" role="img" aria-label={heading == null ? "Heading no data" : `Heading ${Math.round(heading)} degrees`}>
-      <circle cx="70" cy="70" r="67" fill="#242c34"/>
+      <circle cx="70" cy="70" r="67" fill="#262626"/>
       <circle cx="70" cy="70" r="60" fill="#101010" stroke="#05080a" strokeWidth="1.5"/>
       <g transform={`rotate(${heading == null ? 0 : -heading} 70 70)`} opacity={heading == null ? .4 : 1}>
         {Array.from({ length: 36 }, (_, i) => i * 10).map(a => {
@@ -138,7 +138,7 @@ function Heading({ yaw }: { yaw: number | null }) {
           const [x0, y0] = polar(70, 70, major ? 47 : 52, a);
           const [x1, y1] = polar(70, 70, 57, a);
           return <line key={a} x1={x0} y1={y0} x2={x1} y2={y1}
-            stroke={a === 0 ? "#e5484d" : "#c7d0d8"} strokeWidth={major ? 2.2 : 1}/>;
+            stroke={a === 0 ? "#d64545" : "#d9d9d9"} strokeWidth={major ? 2.2 : 1}/>;
         })}
         {Object.entries(labels).map(([a, label]) => {
           const [x, y] = polar(70, 70, 38, Number(a));
@@ -147,9 +147,9 @@ function Heading({ yaw }: { yaw: number | null }) {
             transform={`rotate(${heading == null ? 0 : heading} ${x} ${y})`}>{label}</text>;
         })}
       </g>
-      <polygon points="70,4 63,18 77,18" fill="#e8a33d"/>
-      <path d="M 52 70 L 88 70 M 70 52 L 70 88" stroke="#e8a33d" strokeWidth="2.4" strokeLinecap="round" opacity=".85"/>
-      <circle cx="70" cy="70" r="4.5" fill="#2b343d" stroke="#8b97a3"/>
+      <polygon points="70,4 63,18 77,18" fill="#f2f2f2"/>
+      <path d="M 52 70 L 88 70 M 70 52 L 70 88" stroke="#f2f2f2" strokeWidth="2.4" strokeLinecap="round" opacity=".85"/>
+      <circle cx="70" cy="70" r="4.5" fill="#2b2b2b" stroke="#9a9a9a"/>
       {heading == null && <text x="70" y="104" textAnchor="middle" className="inst-nodata">NO DATA</text>}
     </svg>
     <strong>{heading == null ? "—" : String(bearing(Math.round(heading))).padStart(3, "0") + "°"}</strong>
@@ -217,10 +217,10 @@ function InstrumentDisplay({ telemetry, aircraftId, eventLog, onReview, scope }:
         values={{ groundspeed_mps: groundspeed, relative_alt_m: altitude, climb_mps: climb, voltage_v: voltage }}/> :
       <div className="station-gauge-grid">
         <Gauge onTrend={() => showTrend("groundspeed_mps")} label="Ground speed" value={groundspeed} min={0} max={Math.max(30, Math.ceil((groundspeed ?? 0) / 10) * 10)} unit="m/s"
-          zones={[{ from: 0, to: 15, colour: "#35c759" }, { from: 15, to: 22, colour: "#f5a623" }, { from: 22, to: 999, colour: "#e5484d" }]}
+          zones={[{ from: 0, to: 15, colour: "#8a8a8a" }, { from: 15, to: 22, colour: "#c4c4c4" }, { from: 22, to: 999, colour: "#5c5c5c" }]}
           detail={airspeed == null ? "Air —" : "Air " + text(airspeed)}/>
         <Gauge onTrend={() => showTrend("climb_mps")} label="Vertical speed" value={climb} min={-climbScale} max={climbScale} unit="m/s"
-          zones={[{ from: -999, to: -climbScale * .8, colour: "#e5484d" }, { from: -climbScale * .8, to: -climbScale * .4, colour: "#f5a623" }, { from: -climbScale * .4, to: climbScale * .4, colour: "#35c759" }, { from: climbScale * .4, to: climbScale * .8, colour: "#f5a623" }, { from: climbScale * .8, to: 999, colour: "#e5484d" }]}/>
+          zones={[{ from: -999, to: -climbScale * .8, colour: "#5c5c5c" }, { from: -climbScale * .8, to: -climbScale * .4, colour: "#c4c4c4" }, { from: -climbScale * .4, to: climbScale * .4, colour: "#8a8a8a" }, { from: climbScale * .4, to: climbScale * .8, colour: "#c4c4c4" }, { from: climbScale * .8, to: 999, colour: "#5c5c5c" }]}/>
         <Attitude roll={roll} pitch={pitch}/>
         <Heading yaw={yaw}/>
         <div className="station-flight-readouts">
