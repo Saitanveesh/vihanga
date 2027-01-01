@@ -20,6 +20,7 @@ def test_station_roles_aircraft_scope_logout_and_expiry(tmp_path, monkeypatch):
         {**record, "username": "operator", "role": "operator", "aircraft": ["AIR-001"]},
     ]}))
     monkeypatch.setenv("VIHANGA_STATION_OPERATORS_FILE", str(file))
+    monkeypatch.setenv("VIHANGA_STATION_SECURE_COOKIES", "0")  # http test client
     app = create_app(tmp_path / "gcs.sqlite3")
     with TestClient(app) as client:
         assert client.get("/api/v1/station/session").json()["required"]
@@ -79,3 +80,21 @@ def test_configured_console_origin_is_approved_without_wildcard(monkeypatch):
     assert "http://evil.example" not in origins
     assert "*" not in origins
     assert "http://127.0.0.1:8010" in origins
+
+
+def test_require_auth_fails_closed_without_operators(monkeypatch):
+    from vihanga.station_auth import StationAccess
+
+    monkeypatch.delenv("VIHANGA_STATION_OPERATORS_FILE", raising=False)
+    monkeypatch.setenv("VIHANGA_STATION_REQUIRE_AUTH", "1")
+    with pytest.raises(RuntimeError, match="REQUIRE_AUTH"):
+        StationAccess()
+
+
+def test_session_cookie_secure_by_default_behind_proxy(monkeypatch):
+    from vihanga.station_auth import _secure_cookie
+
+    monkeypatch.delenv("VIHANGA_STATION_SECURE_COOKIES", raising=False)
+    assert _secure_cookie(None) is True
+    monkeypatch.setenv("VIHANGA_STATION_SECURE_COOKIES", "0")
+    assert _secure_cookie(None) is False
