@@ -9,6 +9,7 @@ baseline=c588bf3e165a0bdf1670011b6a9b86c8ad082105
 backend_path=backend/vihanga/app.py
 bench_path=backend/vihanga/bench.py
 telemetry_path=backend/vihanga/telemetry.py
+station_auth_path=backend/vihanga/station_auth.py
 telemetry_baseline=cef9ee45834ad0abe565c1cc28bf906bd612faf3
 bench_baseline=5436d750ff26407a4f02db5f6bcf3b0e7417e9f5
 
@@ -34,6 +35,8 @@ bench_next=
 bench_changed=0
 telemetry_changed=0
 telemetry_next=
+station_auth_next=
+station_auth_changed=0
 confirmed=0
 
 finish() {
@@ -48,6 +51,10 @@ finish() {
       install -m 644 "$build/previous-telemetry.py" "$telemetry_next"
       mv -f "$telemetry_next" "$repo/$telemetry_path"
     fi
+    if (( station_auth_changed )); then
+      install -m 644 "$build/previous-station-auth.py" "$station_auth_next"
+      mv -f "$station_auth_next" "$repo/$station_auth_path"
+    fi
     if (( bench_changed )); then
       install -m 644 "$build/previous-bench.py" "$bench_next"
       mv -f "$bench_next" "$repo/$bench_path"
@@ -56,13 +63,14 @@ finish() {
       install -m 644 "$build/previous.py" "$api_next"
       mv -f "$api_next" "$repo/$backend_path"
     fi
-    if (( api_changed || bench_changed || telemetry_changed )); then sudo systemctl restart "$service" || true; fi
-    if (( index_changed || api_changed || bench_changed || telemetry_changed )); then
+    if (( api_changed || bench_changed || telemetry_changed || station_auth_changed )); then sudo systemctl restart "$service" || true; fi
+    if (( index_changed || api_changed || bench_changed || telemetry_changed || station_auth_changed )); then
       echo "Verification failed. The previous release was restored." >&2
     fi
   fi
   [[ -z "$index_next" ]] || rm -f -- "$index_next"
   [[ -z "$telemetry_next" ]] || rm -f -- "$telemetry_next"
+  [[ -z "$station_auth_next" ]] || rm -f -- "$station_auth_next"
   [[ -z "$bench_next" ]] || rm -f -- "$bench_next"
   [[ -z "$api_next" ]] || rm -f -- "$api_next"
   rm -rf -- "$build"
@@ -72,7 +80,7 @@ trap finish EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-git -C "$repo" archive "$commit" console "$backend_path" "$bench_path" "$telemetry_path" | tar -x -C "$build"
+git -C "$repo" archive "$commit" console "$backend_path" "$bench_path" "$telemetry_path" "$station_auth_path" | tar -x -C "$build"
 git -C "$repo" show "$baseline:$backend_path" > "$build/baseline.py"
 if ! cmp -s "$repo/$backend_path" "$build/$backend_path" &&
    ! cmp -s "$repo/$backend_path" "$build/baseline.py"; then
@@ -91,7 +99,7 @@ if ! cmp -s "$repo/$telemetry_path" "$build/$telemetry_path" &&
   echo "The running telemetry module has diverged. Update stopped." >&2
   exit 2
 fi
-python3 -m py_compile "$build/$backend_path" "$build/$bench_path" "$build/$telemetry_path"
+python3 -m py_compile "$build/$backend_path" "$build/$bench_path" "$build/$telemetry_path" "$build/$station_auth_path"
 npm --prefix "$build/console" ci --cache "$build/npm-cache" --no-audit --no-fund
 npm --prefix "$build/console" run build
 
@@ -125,7 +133,15 @@ if ! cmp -s "$repo/$telemetry_path" "$build/$telemetry_path"; then
   telemetry_changed=1
   mv -f "$telemetry_next" "$repo/$telemetry_path"
 fi
-if (( api_changed || bench_changed || telemetry_changed )); then sudo systemctl restart "$service"; fi
+if ! cmp -s "$repo/$station_auth_path" "$build/$station_auth_path"; then
+  sudo -v
+  cp -p "$repo/$station_auth_path" "$build/previous-station-auth.py"
+  station_auth_next=$(mktemp "$repo/$station_auth_path.next.XXXXXX")
+  install -m 644 "$build/$station_auth_path" "$station_auth_next"
+  station_auth_changed=1
+  mv -f "$station_auth_next" "$repo/$station_auth_path"
+fi
+if (( api_changed || bench_changed || telemetry_changed || station_auth_changed )); then sudo systemctl restart "$service"; fi
 
 if ! cmp -s "$live/index.html" "$dist/index.html"; then
   index_next=$(mktemp "$live/.index.next.XXXXXX")
