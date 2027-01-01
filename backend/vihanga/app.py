@@ -25,7 +25,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from vihanga.bench import BenchRecorder, CaptureBusy
-from vihanga.station_auth import COOKIE, LOCAL_BROWSER_ORIGINS, StationAccess, can_see
+from vihanga.station_auth import COOKIE, StationAccess, allowed_browser_origins, can_see
 from vihanga.survey import router as survey_router
 from vihanga.operator_contract import BenchQuery, catalog
 from vihanga.telemetry import BrokerConnect, CloudConnect, LanConnect, UDPConnect, TCPConnect, SerialConnect, LinkManager
@@ -328,7 +328,7 @@ def create_app(db_path: str | Path | None = None, *, console_dist: str | Path | 
     async def live_telemetry_socket(socket: WebSocket, vehicle_id: str):
         # Browsers can open cross-origin WebSockets without a CORS preflight.
         origin = socket.headers.get("origin")
-        if origin is not None and origin not in LOCAL_BROWSER_ORIGINS:
+        if origin is not None and origin not in allowed_browser_origins():
             await socket.close(code=1008)
             return
         token = socket.cookies.get(COOKIE, "")
@@ -367,7 +367,7 @@ def create_app(db_path: str | Path | None = None, *, console_dist: str | Path | 
 
     def require_station_origin(request: Request):
         origin = request.headers.get("origin")
-        if origin and origin not in LOCAL_BROWSER_ORIGINS:
+        if origin and origin not in allowed_browser_origins():
             raise HTTPException(status_code=403, detail="Browser origin not approved")
         if request.headers.get("sec-fetch-site") == "cross-site":
             raise HTTPException(status_code=403, detail="Cross-site bench requests rejected")

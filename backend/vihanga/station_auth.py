@@ -24,6 +24,23 @@ LOCAL_BROWSER_ORIGINS = {
     "http://127.0.0.1:5173", "http://localhost:5173",
     "http://127.0.0.1:8010", "http://localhost:8010",
 }
+_ORIGIN = re.compile(r"https://[a-zA-Z0-9.-]+(?::[0-9]{1,5})?")
+
+
+def allowed_browser_origins() -> set[str]:
+    """Local origins plus explicitly configured HTTPS console origins.
+
+    The Cloudflare console is a different browser origin from the Oracle
+    station backend. Approving it must be an explicit deployment choice
+    (VIHANGA_STATION_ALLOWED_ORIGINS, comma-separated), never a wildcard:
+    station sign-in, role checks and telemetry-only limits still apply.
+    """
+    extra = {
+        item.strip().rstrip("/")
+        for item in os.environ.get("VIHANGA_STATION_ALLOWED_ORIGINS", "").split(",")
+        if _ORIGIN.fullmatch(item.strip().rstrip("/"))
+    }
+    return LOCAL_BROWSER_ORIGINS | extra
 USER_ID = re.compile(r"[a-zA-Z0-9_.-]{3,64}")
 AIRCRAFT_ID = re.compile(r"[A-Z0-9][A-Z0-9_-]{2,31}")
 
@@ -164,7 +181,7 @@ class StationAccess:
                 return await call_next(request)
             if method not in ("GET", "HEAD", "OPTIONS"):
                 origin = request.headers.get("origin")
-                if ((origin is not None and origin not in LOCAL_BROWSER_ORIGINS)
+                if ((origin is not None and origin not in allowed_browser_origins())
                         or request.headers.get("sec-fetch-site") == "cross-site"):
                     return JSONResponse({"detail": "Browser origin not approved"}, status_code=403)
             if path in ("/api/v1/health", "/api/v1/station/session", "/api/v1/station/login", "/api/v1/station/logout"):
