@@ -34,7 +34,7 @@ const ok = await worker.fetch(
     headers: { "Content-Type": "application/json", Cookie: "vihanga_station=abc" },
     body: JSON.stringify({ vehicle_id: "AH-HW-001", fc_system_id: 1 }),
   }),
-  { STATION: { fetch: async (req) => {
+  { BACKEND: { fetch: async (req) => {
       seen = { url: req.url, cookie: req.headers.get("Cookie"), body: await req.text() };
       return Response.json({ status: "CONNECTING" });
   } } });
