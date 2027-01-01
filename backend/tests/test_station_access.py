@@ -65,3 +65,17 @@ def test_station_roles_aircraft_scope_logout_and_expiry(tmp_path, monkeypatch):
         app.state.access.sessions[key] = (user, time.monotonic() - 1)
         assert client.get("/api/v1/station/session").json()["username"] is None
         assert client.get("/api/v1/fleet/telemetry").status_code == 401
+
+
+def test_configured_console_origin_is_approved_without_wildcard(monkeypatch):
+    from vihanga.station_auth import allowed_browser_origins
+
+    monkeypatch.setenv(
+        "VIHANGA_STATION_ALLOWED_ORIGINS",
+        "https://vihanga.acromdefense.workers.dev, http://evil.example, *",
+    )
+    origins = allowed_browser_origins()
+    assert "https://vihanga.acromdefense.workers.dev" in origins
+    assert "http://evil.example" not in origins
+    assert "*" not in origins
+    assert "http://127.0.0.1:8010" in origins

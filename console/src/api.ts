@@ -167,10 +167,24 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   } catch {
     throw new Error("The local Vihanga operations API is unreachable.");
   }
-  const data: unknown = await response.json();
+  // Proxies and edge workers can return plain-text errors (for example a
+  // read-only deployment guard). Never assume the body is JSON: surface the
+  // server's own message instead of a JSON parse error.
+  const text = await response.text();
+  let data: unknown = null;
+  if (text) {
+    try { data = JSON.parse(text); } catch { data = null; }
+  }
   if (!response.ok) {
-    const failure = data as { detail?: unknown };
-    throw new Error(typeof failure.detail === "string" ? failure.detail : "Request rejected (" + response.status + ")");
+    const detail = (data as { detail?: unknown } | null)?.detail;
+    if (typeof detail === "string" && detail) throw new Error(detail);
+    const plain = text.trim().slice(0, 200);
+    throw new Error(plain
+      ? plain + " (HTTP " + response.status + ")"
+      : "Request rejected (" + response.status + ")");
+  }
+  if (data === null) {
+    throw new Error("The Vihanga API returned an unreadable response (HTTP " + response.status + ").");
   }
   return data as T;
 }
