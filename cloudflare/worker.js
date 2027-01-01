@@ -2,7 +2,7 @@
 //
 // The console frontend calls same-origin /api/v1/... on workers.dev. This
 // worker proxies to the Oracle station backend (Cloudflare VPC service
-// binding `STATION`, or STATION_ORIGIN for a tunnel hostname).
+// binding `BACKEND`, or STATION_ORIGIN for a tunnel hostname).
 //
 // History: the previous deployment blocked every non-GET request except
 // station sign-in with a plain-text 405 "Read-only deployment", which broke
@@ -55,8 +55,9 @@ export default {
         "This deployment is read-only for that action. " +
         "Telemetry connection requests are allowed; other changes must be made on the station.");
     }
-    const upstream = env.STATION
-      ? await env.STATION.fetch(request)
+    const backend = env.BACKEND || env.STATION;
+    const upstream = backend
+      ? await backend.fetch(request)
       : env.STATION_ORIGIN
         ? await fetch(new URL(url.pathname + url.search, env.STATION_ORIGIN), request)
         : null;
