@@ -18,8 +18,8 @@ station_auth_baseline=${VIHANGA_STATION_AUTH_BASELINE:-}
 # Exact approved production blobs (2027-01-01 reconciliation). A running file
 # matching one of these hashes, the approved baseline, or the release itself
 # may be replaced; anything else stops the deployment.
-approved_app_blob=e0671f02607b2bc32a32e0b3c40b581e6cab1a53
-approved_station_auth_blob=e9dada46451a89db98d8bd9807a53fc7137967a4
+approved_app_blob=0284c8670b28dae56ce770d841ff54a99f73433d
+approved_station_auth_blob=a06818b20e13a71fb255367b14abda7d819fd894
 
 [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "Specify the complete release commit." >&2; exit 2; }
 [[ "$(systemctl show "$service" -p WorkingDirectory --value)" == "$repo" ]] ||

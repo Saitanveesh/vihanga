@@ -21,6 +21,7 @@ const ALLOWED_POSTS = new Set([
   "/api/v1/station/logout",
   "/api/v1/links/cloud",
   "/api/v1/links/backup/cloud",
+  "/api/v1/acps/whep", // WebRTC signalling only; media is direct UDP
 ]);
 
 export function isAllowed(method, pathname) {

@@ -40,20 +40,22 @@ export default function AcpsVideo({ baseUrl }: { baseUrl: string }) {
   const offsetRef = useRef(0);
   const [status, setStatus] = useState("connecting");
   const [stats, setStats] = useState("");
+  const [wsState, setWsState] = useState("detections connecting");
+  const [hud, setHud] = useState<AcpsMessage | null>(null);
 
   useEffect(() => {
     let closed = false;
     let pc: RTCPeerConnection | null = null;
     let ws: WebSocket | null = null;
     let raf = 0;
-    const base = baseUrl.replace(/\/$/, "");
+    const base = "/api/v1/acps"; // same-origin authenticated proxy; media direct UDP
 
     async function syncClock() {
       let best = Infinity;
       for (let i = 0; i < 5; i++) {
         const t0 = Date.now();
         try {
-          const r = await (await fetch(`${base}/api/time`)).json();
+          const r = await (await fetch(`${base}/time`)).json();
           const t1 = Date.now();
           if (t1 - t0 < best) {
             best = t1 - t0;
@@ -91,11 +93,13 @@ export default function AcpsVideo({ baseUrl }: { baseUrl: string }) {
     }
 
     function connectWs() {
-      ws = new WebSocket(`${base.replace(/^http/, "ws")}/ws`);
+      ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}${base}/ws`);
       ws.onmessage = (e) => {
-        try { latestRef.current = JSON.parse(e.data) as AcpsMessage; } catch { /* ignore */ }
+        try { const m = JSON.parse(e.data) as AcpsMessage; latestRef.current = m; setHud(m); } catch { /* ignore */ }
       };
-      ws.onclose = () => { if (!closed) setTimeout(connectWs, 1000); };
+      ws.onopen = () => { if (!closed) setWsState("detections live"); };
+      ws.onerror = () => { if (!closed) setWsState("detections offline — retrying"); };
+      ws.onclose = () => { if (!closed) { setWsState("detections offline — retrying"); setTimeout(connectWs, 1000); } };
     }
 
     function draw() {
@@ -171,7 +175,16 @@ export default function AcpsVideo({ baseUrl }: { baseUrl: string }) {
         <video ref={videoRef} autoPlay muted playsInline style={{ width: "100%", display: "block" }} />
         <canvas ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }} />
       </div>
-      <p className="panel-footnote">{status}{stats ? ` · ${stats}` : ""}</p>
+      <div className="acps-hud">
+        <span className="acps-chip">{status}</span>
+        <span className="acps-chip">{wsState}</span>
+        {hud && <span className="acps-chip">{hud.fps.toFixed(1)} fps · infer {hud.infer_ms.toFixed(1)} ms</span>}
+        {hud && hud.detections.map((d) => (
+          <span key={d.track_id} className="acps-chip acps-det">#{d.track_id} {d.label} {d.confidence.toFixed(2)}</span>
+        ))}
+        {hud && hud.detections.length === 0 && <span className="acps-chip">no objects in frame</span>}
+      </div>
+      <p className="panel-footnote">{stats}</p>
       <p className="panel-footnote">
         Native WebRTC video, Hailo detection overlay via WebSocket. Labels are model
         inference; stale overlays are hidden. No stock video is displayed.
