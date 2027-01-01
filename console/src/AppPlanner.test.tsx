@@ -45,6 +45,11 @@ it("discards a circular result when the user clears its boundary while it is loa
   }));
   fireEvent.click(await screen.findByRole("button", { name: /^plan$/i }));
   expect(screen.queryByRole("img", { name: "VIHANGA" })).toBeNull();
+  expect(screen.getByRole("button", { name: /Waypoint route/ })).toBeTruthy();
+  expect(screen.getByRole("button", { name: /Survey grid/ })).toBeTruthy();
+  expect(screen.getByRole("button", { name: /Orbit survey/ })).toBeTruthy();
+  expect(screen.getByText(/Choose a mission type above/)).toBeTruthy();
+  expect(screen.getByLabelText("Live mission statistics")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Circular" }));
   const survey = screen.getByRole("button", { name: "Survey" });
   fireEvent.click(survey);

@@ -215,3 +215,59 @@ body,.workspace{font-family:var(--ops-font);background:var(--ops-bg);color:var(-
   border:1px solid transparent;background:transparent;color:var(--ops-muted);
   font-size:13px;font-weight:650;cursor:pointer}
 .workspace .operation-ribbon button:hover{color:var(--ops-text);background:var(--ops-panel-2)}
+
+/* ===== UI v2: realistic instruments, camera expand, planner templates ===== */
+.workspace .station-gauge-grid{min-height:176px;padding:12px 10px}
+.workspace .inst-gauge svg,.workspace .inst-heading svg{width:min(100%,150px);height:auto}
+.workspace .inst-gauge .gauge-value{position:static;margin-top:-26px}
+.workspace .inst-tick-label{fill:#dbe4ec;font:700 11px var(--ops-mono)}
+.workspace .inst-unit{fill:#8fa1b0;font:650 10px var(--ops-font);letter-spacing:.14em}
+.workspace .inst-nodata{fill:#f5a623;font:800 12px var(--ops-font);letter-spacing:.22em}
+.workspace .inst-ladder{fill:#fff;font:650 9px var(--ops-mono)}
+.workspace .inst-compass{fill:#aebbc6;font:650 11px var(--ops-mono)}
+.workspace .inst-compass.cardinal{fill:#fff;font-size:15px;font-weight:800}
+.workspace .inst-attitude svg{width:min(100%,230px);height:auto}
+.workspace .station-heading>strong{display:block;margin-top:-24px}
+.workspace .station-flight-readouts section{border-left:3px solid var(--ops-line);padding-left:9px;border-radius:2px}
+.workspace .station-flight-readouts .readout-ok{border-left-color:var(--ops-live)}
+.workspace .station-flight-readouts .readout-warn{border-left-color:var(--ops-warn)}
+.workspace .station-flight-readouts .readout-warn strong{color:var(--ops-warn)}
+.workspace .station-flight-readouts .readout-danger{border-left-color:var(--ops-danger)}
+.workspace .station-flight-readouts .readout-danger strong{color:var(--ops-danger)}
+.workspace .station-flight-readouts .readout-none strong{color:var(--ops-faint)}
+
+/* Camera expand: centred overlay in place (fixes translateX(-50%) jump) */
+.workspace .video-panel[data-expanded="true"]{
+  position:absolute;inset:14px;width:auto;max-width:none;height:auto;max-height:none;
+  transform:none;left:14px;right:14px;top:14px;bottom:14px;z-index:40;
+  display:flex;flex-direction:column;overflow:hidden}
+.workspace .video-panel[data-expanded="true"] .form-stack{display:none}
+.workspace .video-panel[data-expanded="true"] .video-container{
+  flex:1;min-height:0;display:flex;flex-direction:column;padding:0 16px 14px}
+.workspace .video-panel[data-expanded="true"] .video-container>div:first-child{
+  flex:1;min-height:0;aspect-ratio:auto!important;background:#000;border-radius:8px;overflow:hidden}
+.workspace .video-panel[data-expanded="true"] video{
+  width:100%;height:100%;object-fit:contain;display:block}
+.workspace .video-panel[data-expanded="true"] canvas{width:100%;height:100%}
+
+/* Planner templates + live stats */
+.workspace .planner-templates{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 14px 0}
+.workspace .planner-templates button{display:grid;gap:3px;text-align:left;padding:11px 12px;
+  border-radius:10px;border:1px solid var(--ops-line);background:var(--ops-panel-2);
+  color:var(--ops-text);cursor:pointer;min-height:64px}
+.workspace .planner-templates button strong{font-size:13px;font-weight:750}
+.workspace .planner-templates button small{color:var(--ops-muted);font-size:11.5px;line-height:1.35}
+.workspace .planner-templates button:hover{border-color:var(--ops-accent)}
+.workspace .planner-templates button.active{border-color:var(--ops-accent);
+  background:#2a2010;box-shadow:inset 0 0 0 1px var(--ops-accent)}
+.workspace .planner-instruction{margin:11px 14px 0;padding:10px 12px;border-radius:9px;
+  background:var(--ops-bg);border:1px solid var(--ops-line-soft);
+  color:var(--ops-muted);font-size:12.5px;line-height:1.5}
+.workspace .planner-live-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  margin:11px 14px 0;background:var(--ops-line-soft);border:1px solid var(--ops-line-soft);
+  border-radius:10px;overflow:hidden;position:sticky;top:0;z-index:2}
+.workspace .planner-live-stats div{background:var(--ops-panel-2);padding:8px 11px}
+.workspace .planner-live-stats span{display:block;font-size:9.5px;font-weight:750;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--ops-faint)}
+.workspace .planner-live-stats strong{font-size:15px;font-variant-numeric:tabular-nums}
+@media (max-width:600px){.workspace .planner-templates{grid-template-columns:1fr}}
