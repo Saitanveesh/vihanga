@@ -7,6 +7,7 @@ import NetworkWatch from "./NetworkWatch";
 import { BrowserSerialReceiver } from "./BrowserSerial";
 import ConnectionSettings, { type ConnectionRequest, type ConnectionRole } from "./ConnectionSettings";
 import UiIcon, { type IconName } from "./UiIcon";
+import AcpsVideo from "./AcpsVideo";
 import {
   connectBroker, connectCloud, connectLAN, connectUDP, connectTCP, connectSerial, disconnectLink,
   connectBackupBroker, connectBackupCloud, connectBackupLAN, connectBackupSerial, connectBackupUDP, connectBackupTCP,
@@ -31,9 +32,12 @@ const sections: { label: Section; icon: IconName }[] = [
 function privateCameraUrl(value: string): boolean {
   try {
     const url = new URL(value);
-    return url.protocol === "https:" && url.hostname.toLowerCase().endsWith(".ts.net")
-      && !url.username && !url.password && !url.search && !url.hash
-      && (url.port === "" || url.port === "443" || url.port === "8443");
+    const host = url.hostname.toLowerCase();
+    const tailnet = host.endsWith(".ts.net");
+    // ACPS service: https via Tailscale Serve (8443) or http on tailnet (8892, WireGuard-encrypted).
+    const acps = tailnet && ((url.protocol === "https:" && ["", "443", "8443", "8892"].includes(url.port))
+      || (url.protocol === "http:" && url.port === "8892"));
+    return acps && !url.username && !url.password && !url.search && !url.hash;
   } catch { return false; }
 }
 function restoredCameras(): Record<string, string> {
@@ -601,7 +605,7 @@ export default function App() {
     try {
       if (!selected) throw new Error("Select an aircraft before configuring video");
       if (!privateCameraUrl(cameraInput))
-        throw new Error("Use a private HTTPS *.ts.net camera URL without credentials or query tokens");
+        throw new Error("Use a private *.ts.net ACPS URL (https :8443 or http :8892) without credentials or query tokens");
       const page = new URL(cameraInput).href;
       const pages = { ...cameraPages, [selected]: page };
       setCameraPages(pages);
@@ -939,17 +943,13 @@ export default function App() {
             <div className="panel-title"><h2><UiIcon name="video" size={20}/> Camera workstation</h2>
               <span>PRIVATE WEBRTC / {selected || "NO AIRCRAFT"}</span><button type="button" className="panel-close" onClick={() => setPanelOpen(false)} aria-label="Close panel" title="Close panel">×</button></div>
             <form onSubmit={setVideo} className="form-stack">
-              <label>Private stream page (HTTPS)<input value={cameraInput} type="url" required
-                placeholder="https://aircraft.ts.net/cam"
+              <label>ACPS service URL (tailnet)<input value={cameraInput} type="url" required
+                placeholder="http://aircraft.ts.net:8892"
                 onChange={e => setCameraInput(e.target.value)}/></label>
               <button className="major" type="submit">Open camera</button>
             </form>
-            {cameraUrl && <div className="video-container">
-              <iframe title="Authenticated aircraft camera" src={cameraUrl}
-                referrerPolicy="no-referrer" allow="autoplay; fullscreen" allowFullScreen/>
-              <a href={cameraUrl} target="_blank" rel="noopener noreferrer">Open full camera page ↗</a>
-            </div>}
-            {!cameraUrl && <p className="panel-footnote">Enter an actual authenticated MediaMTX/WebRTC camera page. No stock video is displayed.</p>}
+            {cameraUrl && <AcpsVideo baseUrl={new URL(cameraUrl).origin}/>}
+            {!cameraUrl && <p className="panel-footnote">Enter the aircraft ACPS service URL for native WebRTC video with Hailo detection overlay. No stock video is displayed.</p>}
           </section>}
           <div className={"ops-signal-strip" + (diagnosticsOpen ? " drawer-open" : "")}
             aria-label="Aircraft link summary">
