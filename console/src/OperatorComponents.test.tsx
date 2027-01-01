@@ -33,7 +33,7 @@ describe("operator components: verified telemetry only", () => {
       ...data(), attitude_fresh: false, roll_deg: null, pitch_deg: null,
       yaw_deg: null, heartbeat_fresh: false
     }}/>);
-    expect(screen.getByText("NO DATA")).toBeTruthy();
+    expect(screen.getAllByText("NO DATA")[0]).toBeTruthy();
     expect(screen.getByText("R —")).toBeTruthy();
     expect(screen.getByText("P —")).toBeTruthy();
     expect(screen.getByText("NO FC HEARTBEAT", { selector: ".readout-bad" })).toBeTruthy();

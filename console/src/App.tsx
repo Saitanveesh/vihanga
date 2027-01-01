@@ -90,6 +90,21 @@ function restoredCameras(): Record<string, string> {
   } catch { return {}; }
 }
 
+const haversineM = (a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) => {
+  const rad = Math.PI / 180, dLat = (b.latitude - a.latitude) * rad, dLon = (b.longitude - a.longitude) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.latitude * rad) * Math.cos(b.latitude * rad) * Math.sin(dLon / 2) ** 2;
+  return 6371000 * 2 * Math.asin(Math.sqrt(h));
+};
+const routeDistanceM = (pts: { latitude: number; longitude: number }[]) =>
+  pts.reduce((sum, pt, i) => i ? sum + haversineM(pts[i - 1], pt) : sum, 0);
+const polygonAreaHa = (pts: { latitude: number; longitude: number }[]) => {
+  if (pts.length < 3) return null;
+  const lat0 = pts[0].latitude * Math.PI / 180;
+  const xy = pts.map(pt => [pt.longitude * 111320 * Math.cos(lat0), pt.latitude * 110540] as const);
+  let area = 0;
+  xy.forEach(([x, y], i) => { const [nx, ny] = xy[(i + 1) % xy.length]; area += x * ny - nx * y; });
+  return Math.abs(area / 2) / 10000;
+};
 function linkLabel(status?: string) {
   return status === "LIVE" ? "LIVE TELEMETRY" :
     status === "PARTIAL" ? "PARTIAL TELEMETRY" :
@@ -428,6 +443,12 @@ export default function App({ account, onInitialChecksComplete }: {
     setSelectedWaypoint(null);
   }
   const [cameraExpanded, setCameraExpanded] = useState(false);
+  useEffect(() => {
+    if (!cameraExpanded) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setCameraExpanded(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [cameraExpanded]);
 
   function navigate(page: Section) {
     setCameraExpanded(false);
@@ -944,6 +965,33 @@ export default function App({ account, onInitialChecksComplete }: {
               <h2>Mission Planner</h2>
               <span>{openedMission ? "SAVED DRAFT" : survey ? "PREVIEW READY" : "DRAFT"}</span>
             <button type="button" className="panel-close" onClick={() => setPanelOpen(false)} aria-label="Close panel" title="Close panel">×</button></div>
+            <div className="planner-templates" role="group" aria-label="Mission templates">
+              <button type="button" className={drawMode === "WAYPOINT" ? "active" : ""}
+                aria-pressed={drawMode === "WAYPOINT"} onClick={() => startDrawing("WAYPOINT")}>
+                <strong>Waypoint route</strong><small>Click map to drop waypoints</small></button>
+              <button type="button" className={drawMode === "POLYGON" && pattern === "PARALLEL" ? "active" : ""}
+                aria-pressed={drawMode === "POLYGON" && pattern === "PARALLEL"}
+                onClick={() => { setPattern("PARALLEL"); clearPreview(); startDrawing("POLYGON"); }}>
+                <strong>Survey grid</strong><small>Draw area · parallel lanes</small></button>
+              <button type="button" className={drawMode === "POLYGON" && pattern === "CIRCULAR" ? "active" : ""}
+                aria-pressed={drawMode === "POLYGON" && pattern === "CIRCULAR"}
+                onClick={() => { setPattern("CIRCULAR"); clearPreview(); startDrawing("POLYGON"); }}>
+                <strong>Orbit survey</strong><small>Draw area · circular rings</small></button>
+            </div>
+            <p className="planner-instruction" role="status">
+              {drawMode === "WAYPOINT" ? "Click the map to add waypoints in flight order. Edit altitude per waypoint below, then save or export the draft."
+                : drawMode === "POLYGON" ? `Click the map to draw the ${pattern === "CIRCULAR" ? "orbit" : "survey"} boundary (3+ points), set spacing/altitude/speed, then Generate coverage route.`
+                : waypoints.length ? "Route ready — review waypoints and stats, adjust altitude/speed, then save the draft or export for Mission Planner."
+                : "Choose a mission type above, then click the map. Drafts only — nothing is uploaded to the aircraft."}
+            </p>
+            <div className="planner-live-stats" aria-label="Live mission statistics">
+              <div><span>Waypoints</span><strong>{waypoints.length}</strong></div>
+              <div><span>Distance</span><strong>{waypoints.length > 1 ? (routeDistanceM(waypoints) / 1000).toFixed(2) + " km" : "—"}</strong></div>
+              <div><span>Est. time</span><strong>{waypoints.length > 1 && speed > 0 ? (routeDistanceM(waypoints) / speed / 60).toFixed(1) + " min" : "—"}</strong></div>
+              <div><span>Area</span><strong>{polygonAreaHa(polygon) != null ? polygonAreaHa(polygon)!.toFixed(2) + " ha" : "—"}</strong></div>
+              <div><span>Altitude</span><strong>{altitude} m</strong></div>
+              <div><span>Speed</span><strong>{speed} m/s</strong></div>
+            </div>
             <div className="plan-step"><span>1</span><strong>Coverage pattern</strong><small>Survey technique</small></div>
             <div className="plan-tabs" aria-label="Coverage pattern">
               <button type="button" className={pattern === "PARALLEL" ? "active" : ""}
