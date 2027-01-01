@@ -77,6 +77,7 @@ def test_configured_console_origin_is_approved_without_wildcard(monkeypatch):
     )
     origins = allowed_browser_origins()
     assert "https://vihanga.acromdefense.workers.dev" in origins
+    assert "https://vihangagcs.duckdns.org" in origins
     assert "http://evil.example" not in origins
     assert "*" not in origins
     assert "http://127.0.0.1:8010" in origins
@@ -86,8 +87,8 @@ def test_require_auth_fails_closed_without_operators(monkeypatch):
     from vihanga.station_auth import StationAccess
 
     monkeypatch.delenv("VIHANGA_STATION_OPERATORS_FILE", raising=False)
-    monkeypatch.setenv("VIHANGA_STATION_REQUIRE_AUTH", "1")
-    with pytest.raises(RuntimeError, match="REQUIRE_AUTH"):
+    monkeypatch.setenv("VIHANGA_PUBLIC_DEPLOYMENT", "1")
+    with pytest.raises(RuntimeError, match="Public deployment requires authentication"):
         StationAccess()
 
 

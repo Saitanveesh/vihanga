@@ -14,6 +14,11 @@ bench_baseline=5436d750ff26407a4f02db5f6bcf3b0e7417e9f5
 # Approved production station_auth baseline commit; empty = only the release
 # itself is accepted, any other running source stops the deployment.
 station_auth_baseline=${VIHANGA_STATION_AUTH_BASELINE:-}
+# Exact approved production blobs (2027-01-01 reconciliation). A running file
+# matching one of these hashes, the approved baseline, or the release itself
+# may be replaced; anything else stops the deployment.
+approved_app_blob=e0671f02607b2bc32a32e0b3c40b581e6cab1a53
+approved_station_auth_blob=e9dada46451a89db98d8bd9807a53fc7137967a4
 
 [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "Specify the complete release commit." >&2; exit 2; }
 [[ "$(systemctl show "$service" -p WorkingDirectory --value)" == "$repo" ]] ||
@@ -78,7 +83,8 @@ trap 'exit 143' TERM
 git -C "$repo" archive "$commit" console "$backend_path" "$bench_path" "$telemetry_path" | tar -x -C "$build"
 git -C "$repo" show "$baseline:$backend_path" > "$build/baseline.py"
 if ! cmp -s "$repo/$backend_path" "$build/$backend_path" &&
-   ! cmp -s "$repo/$backend_path" "$build/baseline.py"; then
+   ! cmp -s "$repo/$backend_path" "$build/baseline.py" &&
+   [[ "$(git -C "$repo" hash-object "$repo/$backend_path")" != "$approved_app_blob" ]]; then
   echo "The running API source has diverged. Its source and console were left in place." >&2
   exit 2
 fi
@@ -95,9 +101,10 @@ if ! cmp -s "$repo/$telemetry_path" "$build/$telemetry_path" &&
   exit 2
 fi
 if ! cmp -s "$repo/$station_auth_path" "$build/$station_auth_path"; then
-  if [[ -z "$station_auth_baseline" ]] || \
-     ! git -C "$repo" show "$station_auth_baseline:$station_auth_path" > "$build/baseline-station-auth.py" 2>/dev/null || \
-     ! cmp -s "$repo/$station_auth_path" "$build/baseline-station-auth.py"; then
+  if [[ "$(git -C "$repo" hash-object "$repo/$station_auth_path")" != "$approved_station_auth_blob" ]] && \
+     { [[ -z "$station_auth_baseline" ]] || \
+       ! git -C "$repo" show "$station_auth_baseline:$station_auth_path" > "$build/baseline-station-auth.py" 2>/dev/null || \
+       ! cmp -s "$repo/$station_auth_path" "$build/baseline-station-auth.py"; }; then
     echo "The running station_auth.py has diverged (production auth protections). Update stopped; reconcile it into the release first." >&2
     exit 2
   fi
